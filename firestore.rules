@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "YOUR_ADMIN_EMAIL@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Each student can read, write, or delete ONLY their own document
+    match /users/{uid} {
+      allow read, write, delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Admin-managed catalogues: everyone can read, only admin can write
+    match /colleges/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /careers/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /exams/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /scholarships/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
