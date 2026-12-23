@@ -100,7 +100,7 @@ export function HomePage() {
                 Quick TNEA Cutoff Estimator
               </h2>
             </div>
-            <span className="text-xs font-medium text-[var(--text-muted)]">Out of 200</span>
+            <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--text-muted)]">Out of 200</span>
           </div>
 
           <div className="mt-5 grid grid-cols-3 gap-3">
@@ -164,7 +164,7 @@ export function HomePage() {
 
           <button
             type="button"
-            onClick={() => navigate(`/cutoff-predictor?exam=tnea&score=${liveCutoff}`)}
+            onClick={() => navigate(`/cutoff-predictor?exam=tnea&m=${maths}&p=${physics}&c=${chemistry}`)}
             className={`${btnPrimary} mt-4 w-full`}
           >
             See Safe, Target &amp; Reach colleges

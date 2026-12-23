@@ -31,9 +31,9 @@ export function CutoffPredictorPage() {
   const [category, setCategory] = useState(
     rule.categories.includes(profile.category || "") ? (profile.category as string) : rule.categories[0],
   );
-  const [maths, setMaths] = useState(String(profile.maths ?? 94));
-  const [physics, setPhysics] = useState(String(profile.physics ?? 90));
-  const [chemistry, setChemistry] = useState(String(profile.chemistry ?? 88));
+  const [maths, setMaths] = useState(params.get("m") || String(profile.maths ?? 94));
+  const [physics, setPhysics] = useState(params.get("p") || String(profile.physics ?? 90));
+  const [chemistry, setChemistry] = useState(params.get("c") || String(profile.chemistry ?? 88));
   const [customScore, setCustomScore] = useState(
     params.get("score") || (examId === "tnea" ? "183" : examId === "neet-ug" ? "635" : examId === "clat" ? "280" : "96.5"),
   );
