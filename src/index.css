@@ -4,51 +4,105 @@
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-readable: "Atkinson Hyperlegible", "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --bg-page: #F6F7F9;
+  --bg-page: #F7F8FA;
   --bg-card: #FFFFFF;
-  --bg-muted: #EDF0F4;
-  --text-main: #14213D;
-  --text-muted: #4A5568;
-  --border-subtle: #DCE1EA;
-  --brand: #0F6E7A;
-  --brand-hover: #0B5660;
-  --brand-soft: #E5F3F5;
-  --accent: #E09F3E;
-  --accent-soft: #FDF5E6;
+  --bg-muted: #EEF1F5;
+  --text-main: #101B2D;
+  --text-secondary: #334155;
+  --text-muted: #526074;
+  --text-on-brand: #FFFFFF;
+  --border-subtle: #DCE2EA;
+  --border-strong: #C0CBD8;
+  --brand: #0B6B76;
+  --brand-hover: #08555E;
+  --brand-soft: #E6F3F5;
+  --accent: #9A5F0C;
+  --accent-bg: #FDF4E6;
+  --status-safe: #11693D;
+  --status-safe-soft: #E7F6EE;
+  --status-target: #1E5194;
+  --status-target-soft: #EAF1FB;
+  --status-reach: #8C560C;
+  --status-reach-soft: #FDF4E6;
+  --status-danger: #B02A23;
+  --status-danger-soft: #FDECEB;
+  --shadow-popover: 0 12px 32px -6px rgba(16, 27, 45, 0.14);
 }
 
 .dark {
-  --bg-page: #0E1626;
-  --bg-card: #16223A;
-  --bg-muted: #1E2D4A;
-  --text-main: #EEF2F8;
-  --text-muted: #9FB0CC;
-  --border-subtle: #253654;
-  --brand: #3FB8C6;
-  --brand-hover: #58C7D4;
-  --brand-soft: rgba(63, 184, 198, 0.14);
-  --accent: #E09F3E;
-  --accent-soft: rgba(224, 159, 62, 0.14);
+  --bg-page: #0B1320;
+  --bg-card: #132033;
+  --bg-muted: #1B2C45;
+  --text-main: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #93A4BC;
+  --text-on-brand: #08121C;
+  --border-subtle: #243652;
+  --border-strong: #354D70;
+  --brand: #40B6C4;
+  --brand-hover: #62C8D4;
+  --brand-soft: rgba(64, 182, 196, 0.14);
+  --accent: #E2A443;
+  --accent-bg: rgba(226, 164, 67, 0.14);
+  --status-safe: #4CC88A;
+  --status-safe-soft: rgba(76, 200, 138, 0.14);
+  --status-target: #73AAF2;
+  --status-target-soft: rgba(115, 170, 242, 0.14);
+  --status-reach: #E2A443;
+  --status-reach-soft: rgba(226, 164, 67, 0.14);
+  --status-danger: #F0807A;
+  --status-danger-soft: rgba(240, 128, 122, 0.14);
+  --shadow-popover: 0 16px 36px -6px rgba(0, 0, 0, 0.45);
+}
+
+.high-contrast {
+  --border-subtle: #101B2D;
+  --border-strong: #000000;
+  --text-muted: #1E293B;
+}
+
+.dark.high-contrast {
+  --border-subtle: #CBD5E1;
+  --border-strong: #FFFFFF;
+  --text-muted: #E2E8F0;
 }
 
 html {
   font-family: var(--font-sans);
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.readable-font body {
+  font-family: var(--font-readable);
+  letter-spacing: 0.015em;
+  line-height: 1.75;
 }
 
 body {
   background-color: var(--bg-page);
   color: var(--text-main);
+  caret-color: var(--brand);
   -webkit-font-smoothing: antialiased;
   line-height: 1.6;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+a {
+  text-underline-offset: 3px;
 }
 
 :focus-visible {
@@ -59,6 +113,19 @@ h1, h2, h3, h4, .font-display {
 ::selection {
   background-color: var(--brand-soft);
   color: var(--brand);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 2px solid var(--bg-page);
+  border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,7 +140,8 @@ h1, h2, h3, h4, .font-display {
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #14213D !important;
+    color: #101B2D !important;
+    font-size: 11pt;
   }
   header, footer, .no-print {
     display: none !important;
@@ -83,10 +151,9 @@ h1, h2, h3, h4, .font-display {
     padding: 0 !important;
     margin: 0 !important;
   }
-  .print-card {
-    box-shadow: none !important;
+  .print-surface {
     border: 1px solid #CBD5E1 !important;
-    break-inside: avoid;
     background: #FFFFFF !important;
+    break-inside: avoid;
   }
 }
