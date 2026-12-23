@@ -1,23 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email == "YOUR_ADMIN_EMAIL@gmail.com"
+      return isSignedIn()
+        && request.auth.token.email == "v.maniessh@gmail.com"
         && request.auth.token.email_verified == true;
     }
 
-    // Each student can read, write, or delete ONLY their own document
+    // Student private profile, assessment, tracker, choice list & proof portfolio
     match /users/{uid} {
-      allow read, write, delete: if request.auth != null && request.auth.uid == uid;
+      allow read, write, delete: if isSignedIn() && request.auth.uid == uid;
     }
 
-    // Admin-managed catalogues: everyone can read, only admin can write
+    // Mentor callback request queue
+    match /mentorRequests/{reqId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "new";
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // Public verified & indicative catalogs (admin-only writes)
+    match /careers/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     match /colleges/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
-    match /careers/{id} {
+    match /cutoffs/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
