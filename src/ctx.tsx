@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { deleteUser, onAuthStateChanged, type User } from "firebase/auth";
 import { collection, deleteDoc, doc, getDocs, onSnapshot, setDoc } from "firebase/firestore";
-import { auth, db } from "../firebase";
-import { CAREERS, COLLEGES, CUTOFFS, DEFAULT_DOCUMENTS, EXAMS, SCHOLARSHIPS } from "../data";
-import { mergeCatalog } from "../services/firestoreCatalog";
+import { auth, db } from "./firebase";
+import { CAREERS, COLLEGES, CUTOFFS, DEFAULT_DOCUMENTS, EXAMS, SCHOLARSHIPS } from "./data";
+import { mergeCatalog } from "./services/firestoreCatalog";
 import type {
   AccessibilityPrefs,
   ApplicationEntry,
@@ -20,7 +20,7 @@ import type {
   Scholarship,
   StudentProfile,
   StudentTrack,
-} from "../types/domain";
+} from "./types/domain";
 
 const DEFAULT_PROFILE: StudentProfile = {
   name: "",
