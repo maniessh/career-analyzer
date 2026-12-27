@@ -164,10 +164,10 @@ export function HomePage() {
 
           <button
             type="button"
-            onClick={() => navigate(`/cutoff-predictor?exam=tnea&m=${maths}&p=${physics}&c=${chemistry}`)}
+            onClick={() => navigate(`/college-match?exam=tnea&m=${maths}&p=${physics}&c=${chemistry}`)}
             className={`${btnPrimary} mt-4 w-full`}
           >
-            See Safe, Target &amp; Reach colleges
+            Find my matching colleges
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
 
@@ -190,9 +190,9 @@ export function HomePage() {
           </p>
           <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] text-sm">
             {[
-              ["5-Dimensional career assessment (pausable, printable PDF)", "/assessment"],
-              ["TNEA, JEE Main, NEET, CLAT & CUET Safe/Target/Reach predictor", "/cutoff-predictor"],
+              ["College Match: TNEA, JEE Main, NEET, CLAT & CUET finder", "/college-match"],
               ["4-college side-by-side ROI, fees, NIRF 2025 & cutoff matrix", "/compare"],
+              [`Explore ${colleges.length} TN & National colleges with TNEA codes`, "/colleges"],
               ["Scholarship matcher (Pudhumai Penn, Tamizh Pudhalvan, NSP)", "/scholarships"],
               ["Reorderable choice-filling order & document vault checklist", "/tracker"],
             ].map(([label, to]) => (
@@ -253,8 +253,8 @@ export function HomePage() {
         </h2>
         <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: Compass, title: "Assess clearly", text: "Pause-and-resume 5D profile across orientation, interests, work style, motivators, and mini-aptitude." },
-            { icon: Layers, title: "Compare honestly", text: "Evaluate tuition, median placements, estimated ROI, and indicative closing bands side by side." },
+            { icon: Compass, title: "Discover options", text: "Explore careers across 11 fields with salary bands, daily work, and 12th/UG roadmaps." },
+            { icon: Layers, title: "Compare honestly", text: "Evaluate tuition, median placements, TNEA codes, ROI, and closing bands side by side." },
             { icon: ClipboardCheck, title: "Track every step", text: "Maintain one document vault, counselling choice order, and .ics exam calendar reminders." },
             { icon: FileText, title: "Build proof", text: "Log projects, internships, certificates, and verified ATS resume scores that carry into UG." },
           ].map((item) => (
@@ -283,8 +283,8 @@ export function HomePage() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Link to="/assessment" className={btnPrimary}>
-            Take 5D Assessment
+          <Link to="/college-match" className={btnPrimary}>
+            Open College Match
           </Link>
           <Link to="/colleges" className={btnSecondary}>
             Browse {colleges.length} colleges

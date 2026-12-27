@@ -64,7 +64,7 @@ export function OnboardingPage() {
       budgetMaxLpa: Number(budgetMaxLpa) || undefined,
       onboardingDone: true,
     });
-    navigate(track === "school12" ? "/cutoff-predictor" : "/undergrad");
+    navigate(track === "school12" ? "/college-match" : "/undergrad");
   };
 
   return (
@@ -254,7 +254,7 @@ export function OnboardingPage() {
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-[var(--text-main)]">Pick a starting career target</h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Not sure yet? Leave a provisional target and take the 5-minute 5D Assessment next.
+              Not sure yet? Leave a provisional target and browse careers or match colleges right away.
             </p>
             <div>
               <label htmlFor="ob-career" className={labelCls}>Target career</label>

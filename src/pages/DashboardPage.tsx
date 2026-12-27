@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Bookmark, Calendar, ClipboardCheck, Compass, FileText, Layers, Sparkles } from "lucide-react";
 import { useApp } from "../ctx";
 import { EN } from "../i18n/en";
-import { recommendCareers } from "../engines/assessmentEngine";
+import { calculateTneaCutoff } from "../engines/cutoffEngine";
 import { btnPrimary, btnSecondary, MeterBar, PageHeader, Panel } from "../components/UI";
 
 export function DashboardPage() {
@@ -10,7 +10,6 @@ export function DashboardPage() {
     user,
     profile,
     setTrack,
-    result,
     careers,
     bookmarks,
     compareIds,
@@ -24,7 +23,13 @@ export function DashboardPage() {
   } = useApp();
 
   const targetCareer = careers.find((c) => c.id === profile.targetCareerId);
-  const topMatch = result ? recommendCareers(result, careers, 1)[0] : null;
+  const hasMarks =
+    typeof profile.maths === "number" &&
+    typeof profile.physics === "number" &&
+    typeof profile.chemistry === "number";
+  const tneaCutoff = hasMarks
+    ? calculateTneaCutoff(profile.maths!, profile.physics!, profile.chemistry!)
+    : null;
   const docsReady = documents.filter((d) => d.status === "ready").length;
   const upcomingExams = exams
     .filter((e) => (profile.track === "school12" ? e.track !== "undergrad" : e.track !== "school12"))
@@ -56,12 +61,12 @@ export function DashboardPage() {
       {/* Core Snapshot */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Panel>
-          <div className="text-xs font-medium text-[var(--text-muted)]">Top assessment match</div>
-          <div className="mt-1 text-base font-bold text-[var(--text-main)]">
-            {topMatch ? topMatch.title : "Not taken yet"}
+          <div className="text-xs font-medium text-[var(--text-muted)]">College Match cutoff</div>
+          <div className="mt-1 font-display text-2xl font-bold tabular-nums text-[var(--text-main)]">
+            {tneaCutoff !== null ? `${tneaCutoff} / 200` : "Not added"}
           </div>
-          <Link to={result ? "/report" : "/assessment"} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline">
-            {result ? `${topMatch?.matchScore}% fit · View report` : "Start 5D Assessment"}
+          <Link to="/college-match" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline">
+            {tneaCutoff !== null ? "Open College Match" : "Enter marks to match"}
             <ArrowRight className="h-3 w-3" />
           </Link>
         </Panel>
@@ -112,7 +117,7 @@ export function DashboardPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               {(profile.track === "school12"
                 ? [
-                    { icon: Compass, label: "Calculate cutoffs & predict colleges", to: "/cutoff-predictor" },
+                    { icon: Compass, label: "Find colleges with College Match", to: "/college-match" },
                     { icon: Layers, label: "Compare up to 4 colleges (ROI)", to: "/compare" },
                     { icon: ClipboardCheck, label: "Build counselling choice order", to: "/tracker" },
                     { icon: Calendar, label: "Match TN & National scholarships", to: "/scholarships" },
@@ -145,7 +150,7 @@ export function DashboardPage() {
               <Link to="/careers" className="text-xs font-semibold text-[var(--brand)] hover:underline">Explore all</Link>
             </div>
             {bookmarks.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)]">Bookmark any career from the Explorer or your 5D Report to track it here.</p>
+              <p className="text-xs text-[var(--text-muted)]">Bookmark any career from the Career Explorer to track it here.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {bookmarks.map((id) => {

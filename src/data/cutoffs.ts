@@ -1,6 +1,6 @@
 import type { CutoffRecord, CutoffRule } from "../types/domain";
 
-const REV = "2026-12-23";
+const REV = "2026-12-27";
 const YR = "2024–25 trend";
 
 const m = (url: string) => ({
@@ -118,6 +118,38 @@ export const CUTOFFS: CutoffRecord[] = [
   ...tneaSet("svce", "SVCE Sriperumbudur", "CSE", [184.0, 188.0], [181.0, 185.0], [177.0, 181.5], [166.0, 171.0]),
   ...tneaSet("rajalakshmi", "REC Chennai", "CSE", [180.0, 185.0], [176.5, 182.0], [172.0, 177.5], [160.0, 167.0]),
   ...tneaSet("rajalakshmi", "REC Chennai", "ECE", [173.0, 179.0], [169.0, 175.0], [164.0, 170.0], [150.0, 158.0]),
+  // Newly added Tamil Nadu Engineering TNEA 2024–25 indicative bands
+  ...tneaSet("psg-itech", "PSG iTech", "CSE", [195.5, 196.75], [194.0, 195.25], [192.5, 194.0], [186.0, 189.0]),
+  ...tneaSet("psg-itech", "PSG iTech", "ECE", [194.0, 195.5], [193.0, 194.5], [191.5, 193.0], [183.0, 186.0]),
+  ...tneaSet("skcet-cbe", "SKCET Coimbatore", "CSE", [194.0, 197.0], [190.5, 193.0], [188.0, 191.0], [180.0, 184.0]),
+  ...tneaSet("skcet-cbe", "SKCET Coimbatore", "ECE", [188.0, 191.0], [184.5, 187.0], [178.5, 182.0], [170.0, 174.0]),
+  ...tneaSet("actech-anna", "AC Tech Anna Univ.", "Chemical Engg.", [190.5, 193.5], [188.0, 191.0], [184.0, 187.5], [174.0, 179.0]),
+  ...tneaSet("actech-anna", "AC Tech Anna Univ.", "Biotechnology", [189.0, 192.5], [186.5, 190.0], [182.5, 186.0], [172.0, 177.0]),
+  ...tneaSet("sairam-ec", "Sairam Chennai", "CSE", [187.5, 191.5], [181.0, 185.0], [177.0, 181.0], [165.0, 171.0]),
+  ...tneaSet("sairam-ec", "Sairam Chennai", "ECE", [176.0, 181.0], [168.5, 173.5], [164.0, 168.5], [150.0, 158.0]),
+  ...tneaSet("rmk-ec", "RMKEC Kavaraipettai", "CSE", [187.0, 190.0], [181.5, 184.5], [178.5, 181.5], [167.0, 173.0]),
+  ...tneaSet("rmk-ec", "RMKEC Kavaraipettai", "ECE", [181.0, 184.5], [174.5, 178.0], [170.5, 174.0], [158.0, 164.0]),
+  ...tneaSet("mepco-sivakasi", "Mepco Sivakasi", "CSE", [186.5, 191.0], [181.0, 184.5], [175.0, 179.0], [162.0, 169.0]),
+  ...tneaSet("mepco-sivakasi", "Mepco Sivakasi", "ECE", [182.5, 187.5], [176.0, 179.5], [170.0, 174.0], [156.0, 163.0]),
+  ...tneaSet("kongu-ec", "Kongu EC Erode", "CSE", [185.0, 188.5], [176.5, 180.0], [172.5, 176.5], [158.0, 165.0]),
+  ...tneaSet("kongu-ec", "Kongu EC Erode", "ECE", [178.5, 182.0], [171.0, 174.5], [167.0, 170.5], [152.0, 159.0]),
+  ...tneaSet("st-josephs-ce", "St. Joseph's OMR", "CSE", [183.5, 187.0], [176.5, 180.0], [174.5, 178.0], [160.0, 166.0]),
+  ...tneaSet("st-josephs-ce", "St. Joseph's OMR", "ECE", [179.5, 183.0], [170.5, 174.5], [167.0, 171.0], [154.0, 160.0]),
+  ...tneaSet("bannari-amman", "BIT Sathy", "CSE", [182.0, 186.0], [175.5, 179.5], [170.5, 174.5], [156.0, 163.0]),
+  ...tneaSet("bannari-amman", "BIT Sathy", "ECE", [176.0, 180.5], [170.5, 174.0], [166.0, 170.0], [151.0, 158.0]),
+  ...tneaSet("sona-salem", "Sona Salem", "CSE", [182.0, 186.0], [175.0, 179.0], [169.5, 173.5], [156.0, 162.0]),
+  ...tneaSet("sona-salem", "Sona Salem", "ECE", [176.0, 180.0], [168.5, 172.5], [163.0, 167.5], [149.0, 156.0]),
+  ...tneaSet("gce-salem", "GCE Salem", "CSE", [185.0, 189.0], [181.5, 185.5], [178.0, 182.0], [168.0, 173.5]),
+  ...tneaSet("gce-salem", "GCE Salem", "Mechanical", [171.0, 176.5], [167.0, 172.5], [161.5, 167.5], [148.0, 155.0]),
+  ...tneaSet("acgcet-karaikudi", "ACGCET Karaikudi", "CSE", [184.0, 188.0], [180.5, 184.5], [176.5, 181.0], [166.0, 172.0]),
+  ...tneaSet("rmk-cet", "RMKCET Puduvoyal", "CSE", [178.0, 183.0], [172.5, 177.5], [168.0, 173.0], [154.0, 161.0]),
+  ...tneaSet("easwari-ec", "Easwari Chennai", "CSE", [181.0, 185.5], [175.5, 180.0], [170.5, 175.5], [156.0, 163.0]),
+  ...tneaSet("velammal-ec", "Velammal Chennai", "CSE", [177.5, 182.5], [171.5, 176.5], [166.5, 171.5], [151.0, 158.0]),
+  ...tneaSet("panimalar-ec", "Panimalar Chennai", "CSE", [175.0, 180.5], [168.0, 173.5], [163.0, 168.5], [148.0, 155.0]),
+  ...tneaSet("saveetha-ec", "Saveetha EC", "CSE", [178.0, 183.0], [172.0, 177.0], [167.0, 172.0], [152.0, 159.0]),
+  ...tneaSet("srec-cbe", "SREC Coimbatore", "CSE", [181.0, 185.5], [174.5, 179.0], [169.0, 174.0], [154.0, 161.0]),
+  ...tneaSet("karpagam-ce", "KCE Coimbatore", "CSE", [174.0, 179.5], [167.0, 172.5], [162.0, 167.5], [146.0, 154.0]),
+  ...tneaSet("snsct-cbe", "SNSCT Coimbatore", "CSE", [170.0, 176.0], [162.5, 168.5], [157.0, 163.0], [141.0, 149.0]),
 
   // JEE Main Percentile indicative bands
   { id: "nitt-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "nit-trichy", collegeName: "NIT Trichy", branch: "CSE", category: "General", metricType: "percentile", closingMin: 99.65, closingMax: 99.92, academicYear: YR, meta: m("https://josaa.nic.in") },
@@ -133,6 +165,15 @@ export const CUTOFFS: CutoffRecord[] = [
   { id: "nitc-ece-obc", stateCode: "ALL", examId: "jee-main", collegeId: "nit-calicut", collegeName: "NIT Calicut", branch: "ECE", category: "OBC-NCL", metricType: "percentile", closingMin: 97.4, closingMax: 98.6, academicYear: YR, meta: m("https://josaa.nic.in") },
   { id: "iiitdm-cse-obc", stateCode: "ALL", examId: "jee-main", collegeId: "iiitdm-kanchi", collegeName: "IIITDM Chennai", branch: "CSE", category: "OBC-NCL", metricType: "percentile", closingMin: 96.0, closingMax: 97.5, academicYear: YR, meta: m("https://josaa.nic.in") },
   { id: "iiitdm-cse-sc", stateCode: "ALL", examId: "jee-main", collegeId: "iiitdm-kanchi", collegeName: "IIITDM Chennai", branch: "CSE", category: "SC", metricType: "percentile", closingMin: 89.0, closingMax: 93.0, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "nitr-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "nit-rourkela", collegeName: "NIT Rourkela", branch: "CSE", category: "General", metricType: "percentile", closingMin: 99.1, closingMax: 99.65, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "nitr-ece-gen", stateCode: "ALL", examId: "jee-main", collegeId: "nit-rourkela", collegeName: "NIT Rourkela", branch: "ECE", category: "General", metricType: "percentile", closingMin: 98.4, closingMax: 99.1, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "mnnit-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "mnnit-allahabad", collegeName: "MNNIT Allahabad", branch: "CSE", category: "General", metricType: "percentile", closingMin: 99.3, closingMax: 99.75, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "vnit-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "vnit-nagpur", collegeName: "VNIT Nagpur", branch: "CSE", category: "General", metricType: "percentile", closingMin: 98.9, closingMax: 99.45, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "iiita-it-gen", stateCode: "ALL", examId: "jee-main", collegeId: "iiit-allahabad", collegeName: "IIIT Allahabad", branch: "IT", category: "General", metricType: "percentile", closingMin: 99.2, closingMax: 99.65, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "iiitd-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "iiit-delhi", collegeName: "IIIT Delhi", branch: "CSE", category: "General", metricType: "percentile", closingMin: 98.6, closingMax: 99.4, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "nsut-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "nsut-delhi", collegeName: "NSUT Delhi", branch: "CSE", category: "General", metricType: "percentile", closingMin: 98.5, closingMax: 99.3, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "nitr-cse-obc", stateCode: "ALL", examId: "jee-main", collegeId: "nit-rourkela", collegeName: "NIT Rourkela", branch: "CSE", category: "OBC-NCL", metricType: "percentile", closingMin: 98.4, closingMax: 99.1, academicYear: YR, meta: m("https://josaa.nic.in") },
+  { id: "vnit-cse-obc", stateCode: "ALL", examId: "jee-main", collegeId: "vnit-nagpur", collegeName: "VNIT Nagpur", branch: "CSE", category: "OBC-NCL", metricType: "percentile", closingMin: 98.1, closingMax: 98.9, academicYear: YR, meta: m("https://josaa.nic.in") },
 
   // NEET-UG indicative score bands (/720)
   { id: "aiims-mbbs-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "aiims-delhi", collegeName: "AIIMS Delhi", branch: "MBBS", category: "General", metricType: "neet_score", closingMin: 705, closingMax: 720, academicYear: YR, meta: m("https://mcc.nic.in") },
@@ -144,11 +185,34 @@ export const CUTOFFS: CutoffRecord[] = [
   { id: "mmc-mbbs-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "mmc-chennai", collegeName: "MMC Chennai", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 650, closingMax: 678, academicYear: YR, meta: m("https://mcc.nic.in") },
   { id: "stanley-mbbs-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "stanley-med", collegeName: "Stanley Medical", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 630, closingMax: 660, academicYear: YR, meta: m("https://mcc.nic.in") },
   { id: "mmc-mbbs-sc", stateCode: "ALL", examId: "neet-ug", collegeId: "mmc-chennai", collegeName: "MMC Chennai", branch: "MBBS", category: "SC", metricType: "neet_score", closingMin: 565, closingMax: 600, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "aiims-mdu-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "aiims-madurai", collegeName: "AIIMS Madurai", branch: "MBBS", category: "General", metricType: "neet_score", closingMin: 650, closingMax: 672, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "aiims-mdu-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "aiims-madurai", collegeName: "AIIMS Madurai", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 642, closingMax: 662, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "aiims-mdu-sc", stateCode: "ALL", examId: "neet-ug", collegeId: "aiims-madurai", collegeName: "AIIMS Madurai", branch: "MBBS", category: "SC", metricType: "neet_score", closingMin: 540, closingMax: 568, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "gkmc-mbbs-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "kilpauk-med", collegeName: "Kilpauk Medical", branch: "MBBS", category: "General", metricType: "neet_score", closingMin: 665, closingMax: 685, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "gkmc-mbbs-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "kilpauk-med", collegeName: "Kilpauk Medical", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 658, closingMax: 678, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "gkmc-mbbs-sc", stateCode: "ALL", examId: "neet-ug", collegeId: "kilpauk-med", collegeName: "Kilpauk Medical", branch: "MBBS", category: "SC", metricType: "neet_score", closingMin: 600, closingMax: 625, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "mdu-mbbs-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "madurai-med", collegeName: "Madurai Medical", branch: "MBBS", category: "General", metricType: "neet_score", closingMin: 662, closingMax: 682, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "mdu-mbbs-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "madurai-med", collegeName: "Madurai Medical", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 652, closingMax: 674, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "mdu-mbbs-sc", stateCode: "ALL", examId: "neet-ug", collegeId: "madurai-med", collegeName: "Madurai Medical", branch: "MBBS", category: "SC", metricType: "neet_score", closingMin: 590, closingMax: 615, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "cbe-mbbs-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "coimbatore-med", collegeName: "Coimbatore Medical", branch: "MBBS", category: "General", metricType: "neet_score", closingMin: 662, closingMax: 682, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "cbe-mbbs-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "coimbatore-med", collegeName: "Coimbatore Medical", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 652, closingMax: 672, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "tnj-mbbs-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "thanjavur-med", collegeName: "Thanjavur Medical", branch: "MBBS", category: "General", metricType: "neet_score", closingMin: 652, closingMax: 672, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "tnj-mbbs-obc", stateCode: "ALL", examId: "neet-ug", collegeId: "thanjavur-med", collegeName: "Thanjavur Medical", branch: "MBBS", category: "OBC-NCL", metricType: "neet_score", closingMin: 644, closingMax: 665, academicYear: YR, meta: m("https://mcc.nic.in") },
+  { id: "kmc-mbbs-gen", stateCode: "ALL", examId: "neet-ug", collegeId: "kmc-manipal", collegeName: "KMC Manipal", branch: "MBBS (Deemed)", category: "General", metricType: "neet_score", closingMin: 575, closingMax: 620, academicYear: YR, meta: m("https://mcc.nic.in") },
 
   // CLAT UG rank bands (lower is better)
   { id: "nlsiu-gen", stateCode: "ALL", examId: "clat", collegeId: "nlsiu-blr", collegeName: "NLSIU Bengaluru", branch: "B.A. LL.B. (Hons)", category: "General", metricType: "clat_rank", closingMin: 1, closingMax: 120, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
   { id: "nalsar-gen", stateCode: "ALL", examId: "clat", collegeId: "nalsar-hyd", collegeName: "NALSAR Hyderabad", branch: "B.A. LL.B. (Hons)", category: "General", metricType: "clat_rank", closingMin: 100, closingMax: 210, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
   { id: "nujs-gen", stateCode: "ALL", examId: "clat", collegeId: "nujs-kol", collegeName: "NUJS Kolkata", branch: "B.A. LL.B. (Hons)", category: "General", metricType: "clat_rank", closingMin: 180, closingMax: 340, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "nluj-gen", stateCode: "ALL", examId: "clat", collegeId: "nlu-jodhpur", collegeName: "NLU Jodhpur", branch: "B.A. / B.B.A. LL.B.", category: "General", metricType: "clat_rank", closingMin: 260, closingMax: 400, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "nluj-obc", stateCode: "ALL", examId: "clat", collegeId: "nlu-jodhpur", collegeName: "NLU Jodhpur", branch: "B.A. / B.B.A. LL.B.", category: "OBC-NCL", metricType: "clat_rank", closingMin: 1200, closingMax: 1850, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "nluj-sc", stateCode: "ALL", examId: "clat", collegeId: "nlu-jodhpur", collegeName: "NLU Jodhpur", branch: "B.A. / B.B.A. LL.B.", category: "SC", metricType: "clat_rank", closingMin: 3800, closingMax: 5250, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "gnlu-gen", stateCode: "ALL", examId: "clat", collegeId: "gnlu-gandhinagar", collegeName: "GNLU Gandhinagar", branch: "B.A. LL.B.", category: "General", metricType: "clat_rank", closingMin: 320, closingMax: 480, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "gnlu-obc", stateCode: "ALL", examId: "clat", collegeId: "gnlu-gandhinagar", collegeName: "GNLU Gandhinagar", branch: "B.A. LL.B.", category: "OBC-NCL", metricType: "clat_rank", closingMin: 1600, closingMax: 2250, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "gnlu-sc", stateCode: "ALL", examId: "clat", collegeId: "gnlu-gandhinagar", collegeName: "GNLU Gandhinagar", branch: "B.A. LL.B.", category: "SC", metricType: "clat_rank", closingMin: 4800, closingMax: 7650, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "tnnlu-gen", stateCode: "ALL", examId: "clat", collegeId: "tnnlu-trichy", collegeName: "TNNLU Trichy", branch: "B.A. / B.Com. LL.B.", category: "General", metricType: "clat_rank", closingMin: 1300, closingMax: 1960, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "tnnlu-obc", stateCode: "ALL", examId: "clat", collegeId: "tnnlu-trichy", collegeName: "TNNLU Trichy", branch: "B.A. / B.Com. LL.B.", category: "OBC-NCL", metricType: "clat_rank", closingMin: 2600, closingMax: 4100, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
+  { id: "tnnlu-sc", stateCode: "ALL", examId: "clat", collegeId: "tnnlu-trichy", collegeName: "TNNLU Trichy", branch: "B.A. / B.Com. LL.B.", category: "SC", metricType: "clat_rank", closingMin: 8500, closingMax: 14200, academicYear: YR, meta: m("https://consortiumofnlus.ac.in") },
   { id: "tndalu-gen", stateCode: "ALL", examId: "clat", collegeId: "tndalu", collegeName: "TNDALU Chennai", branch: "SOEL Honours Law", category: "General", metricType: "clat_rank", closingMin: 1200, closingMax: 4500, academicYear: YR, meta: m("https://tndalu.ac.in") },
 
   // CUET-UG indicative bands
@@ -159,4 +223,8 @@ export const CUTOFFS: CutoffRecord[] = [
   { id: "psgcas-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "psg-cas", collegeName: "PSG CAS", branch: "B.Com / B.Sc. CS", category: "General", metricType: "cuet_pct", closingMin: 82.0, closingMax: 92.0, academicYear: YR, meta: m("https://www.psgcas.ac.in") },
   { id: "loyola-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "loyola-chennai", collegeName: "Loyola Chennai", branch: "B.Com / Eco / VisCom", category: "General", metricType: "cuet_pct", closingMin: 85.0, closingMax: 94.0, academicYear: YR, meta: m("https://www.loyolacollege.edu") },
   { id: "mcc-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "mcc-chennai", collegeName: "MCC Chennai", branch: "Eco / Psych / CS", category: "General", metricType: "cuet_pct", closingMin: 80.0, closingMax: 91.0, academicYear: YR, meta: m("https://mcc.edu.in") },
+  { id: "lsr-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "lsr-du", collegeName: "LSR Delhi", branch: "Eco / Psych / B.Com", category: "General", metricType: "cuet_pct", closingMin: 97.5, closingMax: 99.6, academicYear: YR, meta: m("https://cuet.nta.nic.in") },
+  { id: "hansraj-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "hansraj-du", collegeName: "Hansraj DU", branch: "B.Com Hons / Eco / CS", category: "General", metricType: "cuet_pct", closingMin: 97.0, closingMax: 99.3, academicYear: YR, meta: m("https://cuet.nta.nic.in") },
+  { id: "ethiraj-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "ethiraj-chennai", collegeName: "Ethiraj Chennai", branch: "B.Com / Psych / CS", category: "General", metricType: "cuet_pct", closingMin: 78.0, closingMax: 90.0, academicYear: YR, meta: m("https://ethirajcollege.edu.in") },
+  { id: "stella-gen", stateCode: "ALL", examId: "cuet-ug", collegeId: "stella-maris", collegeName: "Stella Maris", branch: "B.Com / Eco / Maths", category: "General", metricType: "cuet_pct", closingMin: 80.0, closingMax: 91.0, academicYear: YR, meta: m("https://stellamariscollege.edu.in") },
 ];

@@ -1,11 +1,9 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { btnPrimary, EmptyState } from "./components/UI";
 import { HomePage } from "./pages/HomePage";
 import { OnboardingPage } from "./pages/OnboardingPage";
-import { AssessmentPage } from "./pages/AssessmentPage";
-import { ReportPage } from "./pages/ReportPage";
-import { CutoffPredictorPage } from "./pages/CutoffPredictorPage";
+import { CollegeMatchPage } from "./pages/CollegeMatchPage";
 import { CompareCollegesPage } from "./pages/CompareCollegesPage";
 import { UndergradHubPage } from "./pages/UndergradHubPage";
 import { ResumePage } from "./pages/ResumePage";
@@ -20,17 +18,19 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminPage } from "./pages/AdminPage";
 
+function LegacyPredictorRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/college-match${search}`} replace />;
+}
+
 export default function App() {
   return (
     <AppShell>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="/assessment" element={<AssessmentPage />} />
-        <Route path="/quiz" element={<AssessmentPage />} />
-        <Route path="/report" element={<ReportPage />} />
-        <Route path="/results" element={<ReportPage />} />
-        <Route path="/cutoff-predictor" element={<CutoffPredictorPage />} />
+        <Route path="/college-match" element={<CollegeMatchPage />} />
+        <Route path="/cutoff-predictor" element={<LegacyPredictorRedirect />} />
         <Route path="/compare" element={<CompareCollegesPage />} />
         <Route path="/undergrad" element={<UndergradHubPage />} />
         <Route path="/resume" element={<ResumePage />} />

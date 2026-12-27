@@ -51,7 +51,7 @@ export function LoginPage() {
     <div className="mx-auto max-w-md">
       <PageHeader
         title={mode === "login" ? "Sign in" : "Create free account"}
-        sub="Sync your assessment, choice-filling list, applications, resume history, and proof portfolio across devices. Free forever — no payment required."
+        sub="Sync your college shortlist, choice-filling list, applications, resume history, and proof portfolio across devices. Free forever — no payment required."
       />
 
       <Panel className="space-y-4">

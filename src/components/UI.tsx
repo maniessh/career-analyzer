@@ -1,7 +1,16 @@
 import type { ReactNode } from "react";
 import { CheckCircle2, Clock3, ExternalLink, ShieldCheck, Target, TrendingUp } from "lucide-react";
-import { learningLinks } from "../engines/assessmentEngine";
 import type { MatchBucket, SourceMeta, VerificationStatus } from "../types/domain";
+
+function learningLinks(skill: string): [string, string][] {
+  const q = encodeURIComponent;
+  return [
+    ["NPTEL", `https://www.google.com/search?q=${q("site:nptel.ac.in " + skill)}`],
+    ["YouTube", `https://www.youtube.com/results?search_query=${q(skill + " tutorial beginners")}`],
+    ["freeCodeCamp", `https://www.freecodecamp.org/news/search/?query=${q(skill)}`],
+    ["Coursera", `https://www.coursera.org/search?query=${q(skill)}`],
+  ];
+}
 
 export function LogoMark() {
   return (
@@ -91,7 +100,7 @@ export function SourceBadge({
   const isVerified = status === "verified";
   const content = (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${
         isVerified
           ? "bg-[var(--brand-soft)] text-[var(--brand)]"
           : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"

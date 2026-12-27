@@ -184,15 +184,15 @@ export function TrackerPage() {
                 Recommended strategy: place ambitious Reach options first, realistic Target choices next, and confirmed Safe backups at the bottom.
               </p>
             </div>
-            <Link to="/cutoff-predictor" className={btnSecondary}>
+            <Link to="/college-match" className={btnSecondary}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Add from Predictor
+              Add from College Match
             </Link>
           </div>
 
           {choiceList.length === 0 ? (
             <p className="rounded-xl bg-[var(--bg-muted)] px-4 py-8 text-center text-sm text-[var(--text-muted)]">
-              No choices added yet. Open the <Link to="/cutoff-predictor" className="font-semibold text-[var(--brand)] hover:underline">Cutoff Predictor</Link> or <Link to="/colleges" className="font-semibold text-[var(--brand)] hover:underline">Colleges directory</Link> to add options.
+              No choices added yet. Open <Link to="/college-match" className="font-semibold text-[var(--brand)] hover:underline">College Match</Link> or the <Link to="/colleges" className="font-semibold text-[var(--brand)] hover:underline">Colleges directory</Link> to add options.
             </p>
           ) : (
             <ol className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">

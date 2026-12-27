@@ -6,8 +6,7 @@ export const EN = {
     "Cutoff ranges, indicative fees, and exam windows are sourced from public portals and historical counselling trends. Always confirm final rules on the official portal before applying.",
   nav: {
     home: "Home",
-    assess: "Assessment",
-    cutoff: "Cutoff Predictor",
+    match: "College Match",
     compare: "Compare",
     careers: "Careers",
     colleges: "Colleges",

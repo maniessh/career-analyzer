@@ -47,8 +47,8 @@ export function CareersPage() {
         title="Career Explorer"
         sub={`${careers.length} careers spanning Technology, Engineering, Healthcare, Commerce, Law, Design, Research, Media, Civil Services, and Sustainability.`}
         action={
-          <Link to="/assessment" className={btnSecondary}>
-            Find my best match
+          <Link to="/college-match" className={btnSecondary}>
+            Open College Match
           </Link>
         }
       />

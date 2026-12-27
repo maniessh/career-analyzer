@@ -37,7 +37,7 @@ export function ProfilePage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
         title="Profile, Carry-Over & Privacy"
-        sub="Your assessment results, saved careers, and proof portfolio carry smoothly from Class 12 into Undergrad — switch tracks anytime without losing history."
+        sub="Your saved careers, college choices, and proof portfolio carry smoothly from Class 12 into Undergrad — switch tracks anytime without losing history."
       />
 
       <Panel>
@@ -97,7 +97,6 @@ export function ProfilePage() {
             ["dark", "Dark theme"],
             ["readableFont", "Dyslexia-friendly font (Atkinson Hyperlegible)"],
             ["highContrast", "High contrast borders"],
-            ["extraTime", "+25% extra time on mini-aptitude"],
           ] as const).map(([key, label]) => (
             <label key={key} className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-main)] cursor-pointer">
               <input

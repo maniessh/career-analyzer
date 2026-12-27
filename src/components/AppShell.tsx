@@ -16,37 +16,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isSchool = profile.track === "school12";
   const primaryNav = isSchool
     ? [
-        { to: "/assessment", label: "Assessment" },
-        { to: "/cutoff-predictor", label: "Cutoffs" },
+        { to: "/college-match", label: "College Match" },
         { to: "/compare", label: compareIds.length ? `Compare (${compareIds.length})` : "Compare" },
         { to: "/colleges", label: "Colleges" },
         { to: "/careers", label: "Careers" },
+        { to: "/scholarships", label: "Scholarships" },
         { to: "/tracker", label: "Tracker" },
       ]
     : [
         { to: "/undergrad", label: "UG Hub" },
         { to: "/resume", label: "Resume" },
         { to: "/skills-plan", label: "Skills & Proof" },
-        { to: "/assessment", label: "Assessment" },
         { to: "/careers", label: "Careers" },
+        { to: "/exams", label: "Exams" },
         { to: "/tracker", label: "Tracker" },
       ];
 
   const moreNav = [
-    { to: "/exams", label: "Exam Calendar (.ics)" },
-    { to: "/scholarships", label: "Scholarship Matcher" },
-    { to: "/dashboard", label: "Student Dashboard" },
-    { to: "/profile", label: "Profile & Privacy" },
     ...(isSchool
       ? [
+          { to: "/exams", label: "Exam Calendar (.ics)" },
           { to: "/undergrad", label: "UG Career Hub" },
           { to: "/resume", label: "Resume Analyzer" },
         ]
       : [
-          { to: "/cutoff-predictor", label: "Cutoff Predictor" },
+          { to: "/college-match", label: "College Match" },
           { to: "/compare", label: "Compare Colleges" },
           { to: "/colleges", label: "Colleges Directory" },
+          { to: "/scholarships", label: "Scholarship Matcher" },
         ]),
+    { to: "/dashboard", label: "Student Dashboard" },
+    { to: "/profile", label: "Profile & Privacy" },
     ...(user?.email === ADMIN_EMAIL ? [{ to: "/admin", label: "Admin Console" }] : []),
   ];
 
@@ -198,14 +198,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <span>High contrast borders</span>
                     <span className="font-semibold text-[var(--brand)]">{a11y.highContrast ? "On" : "Off"}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setA11y({ extraTime: !a11y.extraTime })}
-                    className="flex w-full items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-left text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-muted)] cursor-pointer"
-                  >
-                    <span>+25% assessment time</span>
-                    <span className="font-semibold text-[var(--brand)]">{a11y.extraTime ? "On" : "Off"}</span>
-                  </button>
                   <Link
                     to="/profile"
                     onClick={() => setA11yOpen(false)}
@@ -274,14 +266,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {[
-                { to: "/assessment", label: EN.nav.assess },
-                { to: "/cutoff-predictor", label: EN.nav.cutoff },
+                { to: "/college-match", label: EN.nav.match },
                 { to: "/compare", label: EN.nav.compare },
+                { to: "/colleges", label: EN.nav.colleges },
                 { to: "/undergrad", label: EN.nav.undergrad },
                 { to: "/resume", label: EN.nav.resume },
                 { to: "/skills-plan", label: EN.nav.skills },
                 { to: "/careers", label: EN.nav.careers },
-                { to: "/colleges", label: EN.nav.colleges },
                 { to: "/exams", label: EN.nav.exams },
                 { to: "/scholarships", label: EN.nav.scholarships },
                 { to: "/tracker", label: EN.nav.tracker },
@@ -334,15 +325,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">{EN.disclaimer}</p>
           </div>
           <div className="grid grid-cols-2 gap-x-10 gap-y-2 text-xs font-medium text-[var(--text-secondary)] sm:grid-cols-3">
-            <Link to="/assessment" className="hover:text-[var(--brand)]">5D Assessment</Link>
-            <Link to="/cutoff-predictor" className="hover:text-[var(--brand)]">Cutoff Predictor</Link>
+            <Link to="/college-match" className="hover:text-[var(--brand)]">College Match</Link>
             <Link to="/compare" className="hover:text-[var(--brand)]">Compare Colleges</Link>
+            <Link to="/colleges" className="hover:text-[var(--brand)]">Colleges Directory</Link>
             <Link to="/undergrad" className="hover:text-[var(--brand)]">UG Career Hub</Link>
             <Link to="/resume" className="hover:text-[var(--brand)]">Resume Analyzer</Link>
             <Link to="/tracker" className="hover:text-[var(--brand)]">Admission Tracker</Link>
             <Link to="/exams" className="hover:text-[var(--brand)]">Exam Calendar</Link>
             <Link to="/scholarships" className="hover:text-[var(--brand)]">Scholarships</Link>
-            <Link to="/profile" className="hover:text-[var(--brand)]">Privacy & Profile</Link>
+            <Link to="/profile" className="hover:text-[var(--brand)]">Privacy &amp; Profile</Link>
           </div>
         </div>
       </footer>

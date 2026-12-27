@@ -7,7 +7,6 @@ import type { StudentTrack } from "../types/domain";
 export const AI_COPILOT_ENABLED = import.meta.env.VITE_ENABLE_AI_COPILOT === "true";
 
 export type CopilotIntent =
-  | "explain_assessment"
   | "cutoff_advice"
   | "compare_colleges"
   | "career_pivot"

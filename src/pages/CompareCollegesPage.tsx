@@ -5,26 +5,34 @@ import { btnSecondary, EmptyState, MetaLink, PageHeader } from "../components/UI
 import type { College } from "../types/domain";
 
 export function CompareCollegesPage() {
-  const { colleges, compareIds, toggleCompare, clearCompare, cutoffs } = useApp();
+  const { colleges, compareIds, toggleCompare, setCompareList, clearCompare, cutoffs } = useApp();
 
   const selected = compareIds
     .map((id) => colleges.find((c) => c.id === id))
     .filter((c): c is College => Boolean(c));
 
   const quickSuggestions = colleges.filter((c) => !compareIds.includes(c.id)).slice(0, 8);
+  const anyTneaCode = selected.some((c) => Boolean(c.tneaCode));
 
-  const sampleCutoffText = (c: College) => {
-    const matches = cutoffs.filter((r) => r.collegeId === c.id && (r.category === "OC" || r.category === "General"));
-    if (!matches.length) return "Check official portal";
-    const first = matches[0];
-    return `${first.examId.toUpperCase()} ${first.branch}: ${first.closingMin}–${first.closingMax}`;
+  const sampleCutoffLines = (c: College) => {
+    const matches = cutoffs.filter(
+      (r) => r.collegeId === c.id && (r.category === "OC" || r.category === "General"),
+    );
+    if (!matches.length) return ["Check official portal"];
+    return matches.slice(0, 3).map(
+      (m) => `${m.examId.toUpperCase()} ${m.branch}: ${m.closingMin}–${m.closingMax}`,
+    );
+  };
+
+  const loadPreset = (ids: string[]) => {
+    setCompareList(ids.filter((id) => colleges.some((c) => c.id === id)));
   };
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="Compare up to 4 colleges side by side"
-        sub="Evaluate NIRF 2025 rank/band, annual tuition, average placements, estimated ROI, accepted exams, and indicative closing cutoffs without sponsored clutter."
+        sub={`Compare TNEA codes, NIRF 2025 rank/band, accreditation, annual tuition, average & median packages, ROI, top recruiters, campus info, and closing cutoff bands across ${colleges.length} colleges.`}
         action={
           selected.length > 0 ? (
             <button type="button" onClick={clearCompare} className={btnSecondary}>
@@ -49,14 +57,17 @@ export function CompareCollegesPage() {
               e.target.value = "";
             }
           }}
-          className="min-w-[240px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-main)]"
+          className="min-w-[260px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-main)]"
         >
           <option value="">Choose from {colleges.length} colleges...</option>
           {colleges
             .filter((c) => !compareIds.includes(c.id))
+            .slice()
+            .sort((a, b) => a.shortName.localeCompare(b.shortName))
             .map((c) => (
               <option key={c.id} value={c.id}>
-                {c.shortName} — {c.city} ({c.streams[0]})
+                {c.shortName} — {c.city}
+                {c.tneaCode ? ` [Code ${c.tneaCode}]` : ""} ({c.streams[0]})
               </option>
             ))}
         </select>
@@ -78,24 +89,29 @@ export function CompareCollegesPage() {
       {selected.length === 0 ? (
         <EmptyState
           title="Pick 2 to 4 colleges to start comparing"
-          body="Use the selector above or click Compare on any college in the Cutoff Predictor or Colleges explorer."
+          body="Use the selector above or click Compare on any college in College Match or the Colleges directory."
           action={
-            <button
-              type="button"
-              onClick={() => {
-                ["iit-madras", "nit-trichy", "anna-ceg", "psg-tech"].forEach((id) => {
-                  if (colleges.some((c) => c.id === id)) toggleCompare(id);
-                });
-              }}
-              className={btnSecondary}
-            >
-              Load sample: IITM vs NIT-T vs CEG vs PSG
-            </button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => loadPreset(["iit-madras", "nit-trichy", "anna-ceg", "psg-tech"])}
+                className={btnSecondary}
+              >
+                IITM vs NIT-T vs CEG vs PSG
+              </button>
+              <button
+                type="button"
+                onClick={() => loadPreset(["ssn-chennai", "rmk-ec", "skcet-cbe", "cit-chennai"])}
+                className={btnSecondary}
+              >
+                SSN vs RMK vs SKCET vs CIT
+              </button>
+            </div>
           }
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-          <table className="w-full min-w-[700px] table-fixed text-left text-sm">
+          <table className="w-full min-w-[760px] table-fixed text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
                 <th className="w-44 px-4 py-4 text-xs font-bold text-[var(--text-secondary)]">Parameter</th>
@@ -122,11 +138,37 @@ export function CompareCollegesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
+              {anyTneaCode && (
+                <tr>
+                  <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">TNEA Code</td>
+                  {selected.map((c) => (
+                    <td key={c.id} className="px-4 py-3 tabular-nums font-bold text-[var(--text-main)]">
+                      {c.tneaCode || "— (Non-TNEA)"}
+                    </td>
+                  ))}
+                </tr>
+              )}
+              <tr>
+                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Established</td>
+                {selected.map((c) => (
+                  <td key={c.id} className="px-4 py-3 tabular-nums text-[var(--text-secondary)]">
+                    {c.established || "—"}
+                  </td>
+                ))}
+              </tr>
               <tr>
                 <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">NIRF 2025 Rank / Band</td>
                 {selected.map((c) => (
                   <td key={c.id} className="px-4 py-3 tabular-nums font-semibold text-[var(--text-main)]">
                     {c.nirfBand || (c.nirfRank ? `#${c.nirfRank}` : "—")}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Status / Accreditation</td>
+                {selected.map((c) => (
+                  <td key={c.id} className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                    {c.accreditation || c.ownership}
                   </td>
                 ))}
               </tr>
@@ -139,16 +181,25 @@ export function CompareCollegesPage() {
               <tr>
                 <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Annual tuition (est.)</td>
                 {selected.map((c) => (
-                  <td key={c.id} className="px-4 py-3 tabular-nums text-[var(--text-main)]">
+                  <td key={c.id} className="whitespace-nowrap px-4 py-3 tabular-nums text-[var(--text-main)]">
                     {formatInrCompact(c.annualFeeInr[0])} – {formatInrCompact(c.annualFeeInr[1])}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Avg. package (indicative)</td>
+                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Avg. / Median package</td>
                 {selected.map((c) => (
-                  <td key={c.id} className="px-4 py-3 tabular-nums font-semibold text-[var(--brand)]">
-                    {c.avgPackageLpa ? `₹${c.avgPackageLpa} LPA` : "Not published"}
+                  <td key={c.id} className="px-4 py-3 tabular-nums">
+                    {c.avgPackageLpa ? (
+                      <div>
+                        <span className="font-semibold text-[var(--brand)]">₹{c.avgPackageLpa} LPA avg</span>
+                        {c.medianPackageLpa && (
+                          <div className="text-[11px] text-[var(--text-muted)]">₹{c.medianPackageLpa} LPA median</div>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-[var(--text-muted)]">Not published</span>
+                    )}
                   </td>
                 ))}
               </tr>
@@ -174,6 +225,22 @@ export function CompareCollegesPage() {
                 })}
               </tr>
               <tr>
+                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Top recruiters</td>
+                {selected.map((c) => (
+                  <td key={c.id} className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                    {c.topRecruiters?.length ? c.topRecruiters.join(", ") : "Check placement cell"}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Campus &amp; Hostel</td>
+                {selected.map((c) => (
+                  <td key={c.id} className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                    {c.campusInfo || "Hostel & campus facilities available — verify on portal."}
+                  </td>
+                ))}
+              </tr>
+              <tr>
                 <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Exams accepted</td>
                 {selected.map((c) => (
                   <td key={c.id} className="px-4 py-3 text-xs font-medium uppercase text-[var(--text-secondary)]">
@@ -182,10 +249,14 @@ export function CompareCollegesPage() {
                 ))}
               </tr>
               <tr>
-                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Sample cutoff trend</td>
+                <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Closing cutoff trends</td>
                 {selected.map((c) => (
-                  <td key={c.id} className="px-4 py-3 tabular-nums text-xs text-[var(--text-secondary)]">
-                    {sampleCutoffText(c)}
+                  <td key={c.id} className="px-4 py-3 align-top tabular-nums text-xs text-[var(--text-secondary)]">
+                    <div className="space-y-1">
+                      {sampleCutoffLines(c).map((ln) => (
+                        <div key={ln}>{ln}</div>
+                      ))}
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -193,7 +264,7 @@ export function CompareCollegesPage() {
                 <td className="px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">Popular programs</td>
                 {selected.map((c) => (
                   <td key={c.id} className="px-4 py-3 text-xs text-[var(--text-secondary)]">
-                    {c.popularCourses.slice(0, 4).join(", ")}
+                    {c.popularCourses.slice(0, 5).join(", ")}
                   </td>
                 ))}
               </tr>
@@ -218,7 +289,7 @@ export function CompareCollegesPage() {
 
       <p className="text-xs text-[var(--text-muted)]">
         *Estimated ROI = indicative average annual package ÷ indicative full-degree tuition (excluding hostel/mess).
-        Always verify latest fee structures and NIRF disclosures on official college portals.
+        Always verify latest fee structures, TNEA codes, and NIRF disclosures on official college portals.
       </p>
     </div>
   );

@@ -27,6 +27,7 @@ export function CollegesPage() {
         return (
           c.name.toLowerCase().includes(term) ||
           c.city.toLowerCase().includes(term) ||
+          (c.tneaCode || "").toLowerCase().includes(term) ||
           c.examsAccepted.some((e) => e.toLowerCase().includes(term)) ||
           c.popularCourses.some((p) => p.toLowerCase().includes(term))
         );
@@ -60,7 +61,7 @@ export function CollegesPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search college, city, course, or exam..."
+            placeholder="Search college, TNEA code, city, course, or exam..."
             className={`${inputCls} pl-10`}
           />
         </div>
@@ -106,6 +107,8 @@ export function CollegesPage() {
                       <h2 className="text-base font-bold text-[var(--text-main)]">{c.name}</h2>
                       <p className="text-xs text-[var(--text-muted)]">
                         {c.city}, {c.stateName} · {c.ownership}
+                        {c.tneaCode ? ` · TNEA Code ${c.tneaCode}` : ""}
+                        {c.established ? ` · Est. ${c.established}` : ""}
                       </p>
                     </div>
                     <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--text-main)]">
@@ -113,6 +116,9 @@ export function CollegesPage() {
                     </span>
                   </div>
                   <p className="mt-2.5 text-sm text-[var(--text-secondary)]">{c.highlights}</p>
+                  {c.accreditation && (
+                    <p className="mt-1.5 text-xs font-medium text-[var(--brand)]">{c.accreditation}</p>
+                  )}
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--text-muted)]">
                     <span>
                       Fees:{" "}
@@ -127,6 +133,11 @@ export function CollegesPage() {
                     )}
                     <span className="uppercase">Exams: {c.examsAccepted.join(", ")}</span>
                   </div>
+                  {c.topRecruiters?.length ? (
+                    <p className="mt-2 text-xs text-[var(--text-muted)]">
+                      Top recruiters: {c.topRecruiters.slice(0, 4).join(", ")}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">

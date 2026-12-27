@@ -4,16 +4,6 @@ export { CUTOFF_RULES, CUTOFFS } from "./cutoffs";
 export { EXAMS } from "./exams";
 export { SCHOLARSHIPS } from "./scholarships";
 export {
-  ASSESSMENT_QUESTIONS,
-  ASSESSMENT_SECTIONS,
-  APTITUDE_LABELS,
-  LIKERT_5,
-  MOTIVATOR_LABELS,
-  ORIENTATION_LABELS,
-  RIASEC_LABELS,
-  WORK_STYLE_LABELS,
-} from "./assessment";
-export {
   DEFAULT_DOCUMENTS,
   DEGREE_PIVOTS,
   FOUNDATION_SKILLS,

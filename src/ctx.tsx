@@ -7,8 +7,6 @@ import { mergeCatalog } from "./services/firestoreCatalog";
 import type {
   AccessibilityPrefs,
   ApplicationEntry,
-  AssessmentDraft,
-  AssessmentResult,
   Career,
   ChoiceItem,
   College,
@@ -43,15 +41,11 @@ const DEFAULT_A11Y: AccessibilityPrefs = {
   dark: false,
   highContrast: false,
   readableFont: false,
-  extraTime: false,
 };
 
 const LS_KEYS = {
   profile: "ca_v2_profile",
   a11y: "ca_v2_a11y",
-  result: "ca_v2_result",
-  history: "ca_v2_history",
-  draft: "ca_v2_assess_draft",
   bookmarks: "ca_v2_bookmarks",
   compare: "ca_v2_compare",
   choiceList: "ca_v2_choices",
@@ -85,8 +79,6 @@ function writeLS(key: string, val: unknown): void {
 
 interface RemoteUserDoc {
   profile?: StudentProfile;
-  result?: AssessmentResult;
-  history?: AssessmentResult[];
   bookmarks?: string[];
   compareIds?: string[];
   choiceList?: ChoiceItem[];
@@ -106,15 +98,11 @@ interface AppContextValue {
   setA11y: (patch: Partial<AccessibilityPrefs>) => void;
   setTrack: (track: StudentTrack) => void;
   saveProfile: (patch: Partial<StudentProfile>) => void;
-  result: AssessmentResult | null;
-  history: AssessmentResult[];
-  draft: AssessmentDraft | null;
-  saveDraft: (d: AssessmentDraft | null) => void;
-  saveResult: (r: AssessmentResult) => void;
   bookmarks: string[];
   toggleBookmark: (id: string) => void;
   compareIds: string[];
   toggleCompare: (collegeId: string) => { ok: boolean; reason?: string };
+  setCompareList: (ids: string[]) => void;
   clearCompare: () => void;
   choiceList: ChoiceItem[];
   saveChoiceList: (list: ChoiceItem[]) => void;
@@ -168,9 +156,6 @@ export function Provider({ children }: { children: ReactNode }) {
     ...DEFAULT_A11Y,
     ...readLS<Partial<AccessibilityPrefs>>(LS_KEYS.a11y, {}),
   }));
-  const [localResult, setLocalResult] = useState<AssessmentResult | null>(() => readLS(LS_KEYS.result, null));
-  const [localHistory, setLocalHistory] = useState<AssessmentResult[]>(() => readLS(LS_KEYS.history, []));
-  const [draft, setDraftState] = useState<AssessmentDraft | null>(() => readLS(LS_KEYS.draft, null));
   const [localBookmarks, setLocalBookmarks] = useState<string[]>(() => readLS(LS_KEYS.bookmarks, []));
   const [localCompare, setLocalCompare] = useState<string[]>(() => readLS(LS_KEYS.compare, []));
   const [localChoices, setLocalChoices] = useState<ChoiceItem[]>(() => readLS(LS_KEYS.choiceList, []));
@@ -256,8 +241,6 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user || !remoteLoaded) return;
     const patch: Partial<RemoteUserDoc> = {};
-    if (localResult && !remote.result) patch.result = localResult;
-    if (localHistory.length && !remote.history?.length) patch.history = localHistory;
     if (localBookmarks.length && !remote.bookmarks?.length) patch.bookmarks = localBookmarks;
     if (localChoices.length && !remote.choiceList?.length) patch.choiceList = localChoices;
     if (localApps.length && !remote.applications?.length) patch.applications = localApps;
@@ -266,8 +249,6 @@ export function Provider({ children }: { children: ReactNode }) {
   }, [user, remoteLoaded]);
 
   const profile = remote.profile ? { ...DEFAULT_PROFILE, ...remote.profile } : localProfile;
-  const result = remote.result || localResult;
-  const history = remote.history?.length ? remote.history : localHistory;
   const bookmarks = remote.bookmarks || localBookmarks;
   const compareIds = remote.compareIds || localCompare;
   const choiceList = remote.choiceList || localChoices;
@@ -290,21 +271,6 @@ export function Provider({ children }: { children: ReactNode }) {
   };
 
   const setTrack = (track: StudentTrack) => saveProfile({ track });
-
-  const saveDraft = (d: AssessmentDraft | null) => {
-    setDraftState(d);
-    writeLS(LS_KEYS.draft, d);
-  };
-
-  const saveResult = (r: AssessmentResult) => {
-    const nextHist = [r, ...history].slice(0, 15);
-    setLocalResult(r);
-    setLocalHistory(nextHist);
-    writeLS(LS_KEYS.result, r);
-    writeLS(LS_KEYS.history, nextHist);
-    saveDraft(null);
-    patchRemote({ result: r, history: nextHist });
-  };
 
   const toggleBookmark = (id: string) => {
     const next = bookmarks.includes(id) ? bookmarks.filter((x) => x !== id) : [...bookmarks, id];
@@ -331,11 +297,14 @@ export function Provider({ children }: { children: ReactNode }) {
     return { ok: true };
   };
 
-  const clearCompare = () => {
-    setLocalCompare([]);
-    writeLS(LS_KEYS.compare, []);
-    patchRemote({ compareIds: [] });
+  const setCompareList = (ids: string[]) => {
+    const next = [...new Set(ids)].slice(0, 4);
+    setLocalCompare(next);
+    writeLS(LS_KEYS.compare, next);
+    patchRemote({ compareIds: next });
   };
+
+  const clearCompare = () => setCompareList([]);
 
   const saveChoiceList = (list: ChoiceItem[]) => {
     setLocalChoices(list);
@@ -431,7 +400,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
   const exportAllData = () =>
     JSON.stringify(
-      { exportedAt: new Date().toISOString(), profile, result, history, bookmarks, compareIds, choiceList, applications, documents, skillsDone, customSkills, proofLog, savedResumes, placementChecks, roadmapProgress },
+      { exportedAt: new Date().toISOString(), profile, bookmarks, compareIds, choiceList, applications, documents, skillsDone, customSkills, proofLog, savedResumes, placementChecks, roadmapProgress },
       null,
       2,
     );
@@ -443,9 +412,6 @@ export function Provider({ children }: { children: ReactNode }) {
     }
     Object.values(LS_KEYS).forEach((k) => localStorage.removeItem(k));
     setLocalProfile(DEFAULT_PROFILE);
-    setLocalResult(null);
-    setLocalHistory([]);
-    setDraftState(null);
     setLocalBookmarks([]);
     setLocalCompare([]);
     setLocalChoices([]);
@@ -468,15 +434,11 @@ export function Provider({ children }: { children: ReactNode }) {
         setA11y,
         setTrack,
         saveProfile,
-        result,
-        history,
-        draft,
-        saveDraft,
-        saveResult,
         bookmarks,
         toggleBookmark,
         compareIds,
         toggleCompare,
+        setCompareList,
         clearCompare,
         choiceList,
         saveChoiceList,

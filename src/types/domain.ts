@@ -66,6 +66,10 @@ export interface College {
   stateCode: string; // e.g. "TN", "DL", "KA", "MH"
   stateName: string;
   ownership: OwnershipType;
+  tneaCode?: string; // Official TNEA counselling code for TN engineering colleges
+  established?: number;
+  accreditation?: string; // e.g. "NAAC A++ · Autonomous", "INI (Central)"
+  campusInfo?: string; // Short factual campus & hostel summary
   streams: string[]; // Engineering, Medical, Arts & Science, Law, Design, Management, Pharmacy, Research
   examsAccepted: string[]; // exam IDs e.g. ["tnea", "jee-main"]
   nirfRank?: number;
@@ -152,39 +156,6 @@ export interface Scholarship {
   _docId?: string;
 }
 
-export interface AssessmentQuestion {
-  id: string;
-  dimension: "orientation" | "interest" | "workStyle" | "motivator" | "aptitude";
-  prompt: string;
-  key: string;
-  options?: string[];
-  answerIndex?: number;
-  explanation?: string;
-}
-
-export interface AssessmentDraft {
-  answers: Record<string, number>;
-  currentSection: number;
-  updatedAt: string;
-}
-
-export interface AssessmentResult {
-  date: string;
-  track: StudentTrack;
-  interest: Record<RiasecCode, number>;
-  aptitude: Record<AptitudeKey, number>;
-  orientation: Record<OrientationKey, number>;
-  workStyle: Record<WorkStyleKey, number>;
-  motivators: Record<MotivatorKey, number>;
-  extraTimeUsed?: boolean;
-}
-
-export interface CareerMatch extends Career {
-  matchScore: number;
-  tier: "primary" | "backup";
-  reasons: string[];
-}
-
 export interface StudentProfile {
   name: string;
   track: StudentTrack;
@@ -218,7 +189,6 @@ export interface AccessibilityPrefs {
   dark: boolean;
   highContrast: boolean;
   readableFont: boolean; // dyslexia-friendly Atkinson Hyperlegible + looser line spacing
-  extraTime: boolean;    // +25% time in mini-aptitude
 }
 
 export type ApplicationStatus =
