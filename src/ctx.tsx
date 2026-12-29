@@ -8,7 +8,6 @@ import type {
   AccessibilityPrefs,
   ApplicationEntry,
   Career,
-  ChoiceItem,
   College,
   CutoffRecord,
   DocumentCheckItem,
@@ -48,7 +47,6 @@ const LS_KEYS = {
   a11y: "ca_v2_a11y",
   bookmarks: "ca_v2_bookmarks",
   compare: "ca_v2_compare",
-  choiceList: "ca_v2_choices",
   applications: "ca_v2_apps",
   documents: "ca_v2_docs",
   skillsDone: "ca_v2_skills_done",
@@ -81,7 +79,6 @@ interface RemoteUserDoc {
   profile?: StudentProfile;
   bookmarks?: string[];
   compareIds?: string[];
-  choiceList?: ChoiceItem[];
   applications?: ApplicationEntry[];
   documents?: DocumentCheckItem[];
   skillsPlan?: { done: string[]; custom: string[] };
@@ -104,9 +101,6 @@ interface AppContextValue {
   toggleCompare: (collegeId: string) => { ok: boolean; reason?: string };
   setCompareList: (ids: string[]) => void;
   clearCompare: () => void;
-  choiceList: ChoiceItem[];
-  saveChoiceList: (list: ChoiceItem[]) => void;
-  addChoiceItem: (item: Omit<ChoiceItem, "id">) => void;
   applications: ApplicationEntry[];
   saveApplications: (apps: ApplicationEntry[]) => void;
   documents: DocumentCheckItem[];
@@ -158,7 +152,6 @@ export function Provider({ children }: { children: ReactNode }) {
   }));
   const [localBookmarks, setLocalBookmarks] = useState<string[]>(() => readLS(LS_KEYS.bookmarks, []));
   const [localCompare, setLocalCompare] = useState<string[]>(() => readLS(LS_KEYS.compare, []));
-  const [localChoices, setLocalChoices] = useState<ChoiceItem[]>(() => readLS(LS_KEYS.choiceList, []));
   const [localApps, setLocalApps] = useState<ApplicationEntry[]>(() => readLS(LS_KEYS.applications, []));
   const [localDocs, setLocalDocs] = useState<DocumentCheckItem[]>(() => readLS(LS_KEYS.documents, DEFAULT_DOCUMENTS));
   const [localSkillsDone, setLocalSkillsDone] = useState<string[]>(() => readLS(LS_KEYS.skillsDone, []));
@@ -242,7 +235,6 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!user || !remoteLoaded) return;
     const patch: Partial<RemoteUserDoc> = {};
     if (localBookmarks.length && !remote.bookmarks?.length) patch.bookmarks = localBookmarks;
-    if (localChoices.length && !remote.choiceList?.length) patch.choiceList = localChoices;
     if (localApps.length && !remote.applications?.length) patch.applications = localApps;
     if (localProof.length && !remote.proofLog?.length) patch.proofLog = localProof;
     if (Object.keys(patch).length) patchRemote(patch);
@@ -251,7 +243,6 @@ export function Provider({ children }: { children: ReactNode }) {
   const profile = remote.profile ? { ...DEFAULT_PROFILE, ...remote.profile } : localProfile;
   const bookmarks = remote.bookmarks || localBookmarks;
   const compareIds = remote.compareIds || localCompare;
-  const choiceList = remote.choiceList || localChoices;
   const applications = remote.applications || localApps;
   const documents = remote.documents?.length ? remote.documents : localDocs;
   const skillsDone = remote.skillsPlan?.done || localSkillsDone;
@@ -309,18 +300,6 @@ export function Provider({ children }: { children: ReactNode }) {
   };
 
   const clearCompare = () => setCompareList([]);
-
-  const saveChoiceList = (list: ChoiceItem[]) => {
-    setLocalChoices(list);
-    writeLS(LS_KEYS.choiceList, list);
-    patchRemote({ choiceList: list });
-  };
-
-  const addChoiceItem = (item: Omit<ChoiceItem, "id">) => {
-    const exists = choiceList.some((c) => c.collegeId === item.collegeId && c.branch === item.branch);
-    if (exists) return;
-    saveChoiceList([...choiceList, { ...item, id: `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` }]);
-  };
 
   const saveApplications = (apps: ApplicationEntry[]) => {
     setLocalApps(apps);
@@ -408,7 +387,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
   const exportAllData = () =>
     JSON.stringify(
-      { exportedAt: new Date().toISOString(), profile, bookmarks, compareIds, choiceList, applications, documents, skillsDone, customSkills, proofLog, savedResumes, placementChecks, roadmapProgress },
+      { exportedAt: new Date().toISOString(), profile, bookmarks, compareIds, applications, documents, skillsDone, customSkills, proofLog, savedResumes, placementChecks, roadmapProgress },
       null,
       2,
     );
@@ -422,7 +401,6 @@ export function Provider({ children }: { children: ReactNode }) {
     setLocalProfile(DEFAULT_PROFILE);
     setLocalBookmarks([]);
     setLocalCompare([]);
-    setLocalChoices([]);
     setLocalApps([]);
     setLocalDocs(DEFAULT_DOCUMENTS);
     setLocalSkillsDone([]);
@@ -448,9 +426,6 @@ export function Provider({ children }: { children: ReactNode }) {
         toggleCompare,
         setCompareList,
         clearCompare,
-        choiceList,
-        saveChoiceList,
-        addChoiceItem,
         applications,
         saveApplications,
         documents,

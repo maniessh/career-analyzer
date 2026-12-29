@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Calculator, Check, CheckCircle2, Plus, Search } from "lucide-react";
+import { AlertTriangle, ArrowRight, Calculator, CheckCircle2, Search } from "lucide-react";
 import { useApp } from "../ctx";
 import { CUTOFF_RULES } from "../data";
 import {
@@ -24,7 +24,7 @@ import {
 import type { MatchBucket } from "../types/domain";
 
 export function CollegeMatchPage() {
-  const { colleges, cutoffs, profile, compareIds, toggleCompare, addChoiceItem, choiceList } = useApp();
+  const { colleges, cutoffs, profile, compareIds, toggleCompare } = useApp();
   const [params] = useSearchParams();
 
   const initialExam = CUTOFF_RULES.some((r) => r.examId === params.get("exam"))
@@ -420,9 +420,6 @@ export function CollegeMatchPage() {
             <tbody className="divide-y divide-[var(--border-subtle)]">
               {visible.map(({ record, college, bucket }) => {
                 const inCompare = compareIds.includes(record.collegeId);
-                const inChoices = choiceList.some(
-                  (c) => c.collegeId === record.collegeId && c.branch === record.branch,
-                );
                 return (
                   <tr key={record.id} className="hover:bg-[var(--bg-page)]/60">
                     <td className="px-4 py-3.5 align-top">
@@ -476,36 +473,17 @@ export function CollegeMatchPage() {
                       ) : null}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 align-top text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCompare(record.collegeId)}
-                          className={`whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                            inCompare
-                              ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
-                              : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
-                          }`}
-                        >
-                          {inCompare ? "In Compare" : "Compare"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            addChoiceItem({
-                              collegeId: record.collegeId,
-                              collegeName: record.collegeName,
-                              branch: record.branch,
-                              examId: record.examId,
-                              bucket,
-                            })
-                          }
-                          disabled={inChoices}
-                          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[var(--brand)] px-2.5 py-1 text-xs font-semibold text-[var(--text-on-brand)] disabled:opacity-50 cursor-pointer"
-                        >
-                          {inChoices ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                          {inChoices ? "Added" : "Choice List"}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCompare(record.collegeId)}
+                        className={`whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                          inCompare
+                            ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                            : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+                        }`}
+                      >
+                        {inCompare ? "In Compare" : "Compare"}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -517,10 +495,10 @@ export function CollegeMatchPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-4 text-sm">
         <span className="text-[var(--text-secondary)]">
-          Ready to lock your Safe → Target → Reach counselling order?
+          Shortlist up to 4 colleges to inspect fees, ROI, recruiters, and closing cutoffs side by side.
         </span>
-        <Link to="/tracker" className={btnPrimary}>
-          Open Choice-Filling Builder
+        <Link to="/compare" className={btnPrimary}>
+          Open Compare ({compareIds.length}/4)
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

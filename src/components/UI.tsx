@@ -88,7 +88,7 @@ export function BucketBadge({ bucket }: { bucket: MatchBucket }) {
   );
 }
 
-export function SourceBadge({
+function SourceBadge({
   status,
   year,
   url,
@@ -211,9 +211,6 @@ export const btnPrimary =
 
 export const btnSecondary =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2.5 text-sm font-semibold text-[var(--text-main)] transition hover:bg-[var(--bg-muted)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
-
-export const btnGhost =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-muted)] hover:text-[var(--text-main)] cursor-pointer";
 
 export const inputCls =
   "w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--brand)] focus:outline-none";

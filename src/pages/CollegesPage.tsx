@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ExternalLink, Plus, Search } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
 import { useApp } from "../ctx";
 import { formatInrCompact } from "../engines/cutoffEngine";
 import { btnPrimary, btnSecondary, EmptyState, inputCls, MetaLink, PageHeader, Panel } from "../components/UI";
 
 export function CollegesPage() {
-  const { colleges, compareIds, toggleCompare, addChoiceItem, choiceList } = useApp();
+  const { colleges, compareIds, toggleCompare } = useApp();
   const [q, setQ] = useState("");
   const [stateFilter, setStateFilter] = useState("ALL");
   const [streamFilter, setStreamFilter] = useState("ALL");
@@ -98,7 +98,6 @@ export function CollegesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((c) => {
             const inCompare = compareIds.includes(c.id);
-            const inChoices = choiceList.some((ch) => ch.collegeId === c.id);
             return (
               <Panel key={c.id} className="flex flex-col justify-between gap-4">
                 <div>
@@ -148,36 +147,17 @@ export function CollegesPage() {
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleCompare(c.id)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                        inCompare
-                          ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
-                          : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
-                      }`}
-                    >
-                      {inCompare ? "In Compare" : "Compare"}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={inChoices}
-                      onClick={() =>
-                        addChoiceItem({
-                          collegeId: c.id,
-                          collegeName: c.shortName,
-                          branch: c.popularCourses[0] || c.streams[0],
-                          examId: c.examsAccepted[0] || "merit",
-                          bucket: "target",
-                        })
-                      }
-                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--brand)] px-2.5 py-1 text-xs font-semibold text-[var(--text-on-brand)] disabled:opacity-50 cursor-pointer"
-                    >
-                      {inChoices ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                      {inChoices ? "Saved" : "Shortlist"}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCompare(c.id)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                      inCompare
+                        ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                        : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+                    }`}
+                  >
+                    {inCompare ? "In Compare" : "Compare"}
+                  </button>
                 </div>
               </Panel>
             );

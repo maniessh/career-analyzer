@@ -207,7 +207,7 @@ export function HomePage() {
               ["4-college side-by-side ROI, fees, NIRF 2025 & cutoff matrix", "/compare"],
               [`Explore ${colleges.length} TN & National colleges with TNEA codes`, "/colleges"],
               ["Scholarship matcher (Pudhumai Penn, Tamizh Pudhalvan, NSP)", "/scholarships"],
-              ["Reorderable choice-filling order & document vault checklist", "/tracker"],
+              ["Detailed Class 12 competitive exams guide & prep tips", "/exams?track=school12"],
             ].map(([label, to]) => (
               <li key={to}>
                 <Link
@@ -239,8 +239,8 @@ export function HomePage() {
               ["Degree & branch → target role pivot mapper", "/undergrad"],
               ["ATS Resume Analyzer (PDF / DOCX) with honest bullet fixes", "/resume"],
               ["Skill-gap tracker & proof portfolio log (GitHub / internships)", "/skills-plan"],
-              ["PG & Govt exam hub (GATE, CAT, TANCET, UPSC, SSC, GRE)", "/exams"],
-              ["Placement readiness checklist & mentor callback queue", "/tracker"],
+              ["PG & Govt exam hub (GATE, CAT, TANCET, UPSC, SSC, GRE)", "/exams?track=undergrad"],
+              ["Placement readiness & student progress dashboard", "/dashboard"],
             ].map(([label, to]) => (
               <li key={to}>
                 <Link
@@ -268,7 +268,7 @@ export function HomePage() {
           {[
             { icon: Compass, title: "Discover options", text: "Explore careers across 11 fields with salary bands, daily work, and 12th/UG roadmaps." },
             { icon: Layers, title: "Compare honestly", text: "Evaluate tuition, median placements, TNEA codes, ROI, and closing bands side by side." },
-            { icon: ClipboardCheck, title: "Track every step", text: "Maintain one document vault, counselling choice order, and .ics exam calendar reminders." },
+            { icon: ClipboardCheck, title: "Plan exams & aid", text: "Review exam syllabus, marking schemes, eligibility rules, and scholarships with apply steps." },
             { icon: FileText, title: "Build proof", text: "Log projects, internships, certificates, and verified ATS resume scores that carry into UG." },
           ].map((item) => (
             <div key={item.title} className="space-y-2">

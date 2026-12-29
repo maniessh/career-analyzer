@@ -100,14 +100,14 @@ export function getCutoffRule(examId: string): CutoffRule | undefined {
   return CUTOFF_RULES.find((r) => r.examId === examId);
 }
 
-export interface PredictedOption {
+interface PredictedOption {
   record: CutoffRecord;
   college?: College;
   bucket: MatchBucket;
   margin: number; // positive = comfortable above band (or better than rank)
 }
 
-export function classifyBucket(score: number, record: CutoffRecord, higherIsBetter: boolean): { bucket: MatchBucket; margin: number } {
+function classifyBucket(score: number, record: CutoffRecord, higherIsBetter: boolean): { bucket: MatchBucket; margin: number } {
   if (higherIsBetter) {
     const mid = (record.closingMin + record.closingMax) / 2;
     const margin = Math.round((score - mid) * 100) / 100;

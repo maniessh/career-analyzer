@@ -143,7 +143,7 @@ export function LoginPage() {
 
             <ul className="mt-6 space-y-3 text-sm text-[var(--text-secondary)]">
               {[
-                `Cloud-sync choice-filling across ${colleges.length}+ colleges`,
+                `Cloud-sync shortlist & comparisons across ${colleges.length}+ colleges`,
                 `Save eligibility across ${scholarships.length}+ scholarship schemes`,
                 "Store ATS resume scans, skill proof & placement checklists",
                 "Track exam deadlines & request free mentor callbacks",

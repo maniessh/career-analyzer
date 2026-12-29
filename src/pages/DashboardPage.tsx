@@ -13,7 +13,6 @@ export function DashboardPage() {
     careers,
     bookmarks,
     compareIds,
-    choiceList,
     applications,
     documents,
     skillsDone,
@@ -84,15 +83,15 @@ export function DashboardPage() {
 
         <Panel>
           <div className="text-xs font-medium text-[var(--text-muted)]">
-            {profile.track === "school12" ? "Choices & Compare" : "Resume & Proof"}
+            {profile.track === "school12" ? "Colleges in Compare" : "Resume & Proof"}
           </div>
           <div className="mt-1 font-display text-2xl font-bold tabular-nums text-[var(--text-main)]">
             {profile.track === "school12"
-              ? `${choiceList.length} / ${compareIds.length}`
+              ? `${compareIds.length} / 4`
               : `${savedResumes[0]?.totalScore ?? "—"} / ${proofLog.length}`}
           </div>
-          <Link to={profile.track === "school12" ? "/tracker" : "/skills-plan"} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline">
-            {profile.track === "school12" ? "Manage choice order" : "Open proof portfolio"}
+          <Link to={profile.track === "school12" ? "/compare" : "/skills-plan"} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline">
+            {profile.track === "school12" ? "Open side-by-side compare" : "Open proof portfolio"}
             <ArrowRight className="h-3 w-3" />
           </Link>
         </Panel>
@@ -119,7 +118,7 @@ export function DashboardPage() {
                 ? [
                     { icon: Compass, label: "Find colleges with College Match", to: "/college-match" },
                     { icon: Layers, label: "Compare up to 4 colleges (ROI)", to: "/compare" },
-                    { icon: ClipboardCheck, label: "Build counselling choice order", to: "/tracker" },
+                    { icon: ClipboardCheck, label: "Explore competitive exams guide", to: "/exams?track=school12" },
                     { icon: Calendar, label: "Match TN & National scholarships", to: "/scholarships" },
                   ]
                 : [
@@ -184,8 +183,8 @@ export function DashboardPage() {
         <div className="space-y-6 lg:col-span-5">
           <Panel>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-bold text-[var(--text-main)]">Upcoming key exams</h2>
-              <Link to="/exams" className="text-xs font-semibold text-[var(--brand)] hover:underline">Calendar</Link>
+              <h2 className="text-base font-bold text-[var(--text-main)]">Key competitive exams</h2>
+              <Link to="/exams" className="text-xs font-semibold text-[var(--brand)] hover:underline">View all</Link>
             </div>
             <ul className="divide-y divide-[var(--border-subtle)] text-sm">
               {upcomingExams.map((e) => (

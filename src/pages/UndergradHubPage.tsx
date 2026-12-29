@@ -135,7 +135,7 @@ export function UndergradHubPage() {
               ))}
             </ul>
             <Link to="/exams?track=undergrad" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline">
-              Open PG &amp; Govt Exam Calendar
+              Open PG &amp; Govt Exam Guide
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>

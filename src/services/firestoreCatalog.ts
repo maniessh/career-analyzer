@@ -110,14 +110,6 @@ export async function bulkImportCatalog(
   return count;
 }
 
-export async function upsertCatalogDoc(
-  catalog: CatalogName,
-  id: string,
-  payload: Record<string, unknown>,
-): Promise<void> {
-  await setDoc(doc(db, catalog, id), { ...payload, id }, { merge: true });
-}
-
 export async function submitMentorRequest(req: Omit<MentorRequest, "id" | "status" | "createdAt">): Promise<string> {
   const docRef = await addDoc(collection(db, "mentorRequests"), {
     ...req,
