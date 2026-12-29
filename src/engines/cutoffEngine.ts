@@ -1,5 +1,5 @@
 import { CUTOFF_RULES } from "../data/cutoffs";
-import type { College, CutoffRecord, CutoffRule, MatchBucket } from "../types/domain";
+import type { College, CutoffEligibilityResult, CutoffRecord, CutoffRule, MatchBucket } from "../types/domain";
 
 export function calculateTneaCutoff(maths: number, physics: number, chemistry: number): number {
   const clamp = (n: number) => Math.min(100, Math.max(0, Number.isFinite(n) ? n : 0));
@@ -7,6 +7,93 @@ export function calculateTneaCutoff(maths: number, physics: number, chemistry: n
   const p = clamp(physics);
   const c = clamp(chemistry);
   return Math.round((m + p / 2 + c / 2) * 100) / 100;
+}
+
+export function checkTneaEligibility(params: {
+  maths: number;
+  physics: number;
+  chemistry: number;
+  category?: string;
+  board?: string;
+}): CutoffEligibilityResult {
+  const { maths, physics, chemistry, category = "OC", board = "TN State Board (HSC)" } = params;
+  const passMark = /cbse|icse|isc/i.test(board) ? 33 : 35;
+  const subjects: [string, number][] = [
+    ["Mathematics", maths],
+    ["Physics", physics],
+    ["Chemistry", chemistry],
+  ];
+
+  const invalidInputs = subjects
+    .filter(([, mark]) => !Number.isFinite(mark) || mark < 0 || mark > 100)
+    .map(([name]) => name);
+
+  const failedSubjects = subjects
+    .filter(([, mark]) => Number.isFinite(mark) && mark >= 0 && mark < passMark)
+    .map(([name, mark]) => ({ name, mark, passMark }));
+
+  const valid = invalidInputs.length === 0;
+  const aggregatePct = valid
+    ? Math.round(((maths + physics + chemistry) / 300) * 10000) / 100
+    : 0;
+  const upperCat = category.toUpperCase();
+  const isScSt = ["SC", "SCA", "ST"].includes(upperCat);
+  const isBcMbc = ["BC", "BCM", "MBC", "DNC", "OBC", "OBC-NCL"].includes(upperCat);
+  const minAggregatePct = isScSt ? 0 : isBcMbc ? 40 : 45;
+  const aggregatePassed = valid && (isScSt || aggregatePct >= minAggregatePct);
+
+  if (!valid) {
+    return {
+      eligible: false,
+      invalidInputs,
+      failedSubjects,
+      aggregatePct: 0,
+      minAggregatePct,
+      aggregatePassed: false,
+      statusLabel: "Invalid marks",
+      message: `Enter marks between 0 and 100 for: ${invalidInputs.join(", ")}.`,
+    };
+  }
+
+  if (failedSubjects.length > 0) {
+    const names = failedSubjects.map((s) => `${s.name} (${s.mark}/${passMark} min)`).join(", ");
+    return {
+      eligible: false,
+      invalidInputs,
+      failedSubjects,
+      aggregatePct,
+      minAggregatePct,
+      aggregatePassed,
+      statusLabel: "Fail mark detected — Not eligible",
+      message: `You scored below the subject pass mark (${passMark}/100) in ${names}. Engineering counselling (TNEA) requires passing all PCM subjects first. Clear the supplementary/arrear exam before applying.`,
+    };
+  }
+
+  if (!aggregatePassed) {
+    return {
+      eligible: false,
+      invalidInputs,
+      failedSubjects,
+      aggregatePct,
+      minAggregatePct,
+      aggregatePassed,
+      statusLabel: "Below minimum aggregate",
+      message: `Your PCM aggregate is ${aggregatePct}%, below the typical ${minAggregatePct}% minimum required for ${category} category in TNEA B.E./B.Tech counselling.`,
+    };
+  }
+
+  return {
+    eligible: true,
+    invalidInputs,
+    failedSubjects: [],
+    aggregatePct,
+    minAggregatePct,
+    aggregatePassed: true,
+    statusLabel: "Eligible for counselling",
+    message: isScSt
+      ? `All PCM subjects passed (≥ ${passMark}/100) with ${aggregatePct}% aggregate. Official TNEA rules require pass marks only for ${category}.`
+      : `All PCM subjects passed (≥ ${passMark}/100) with ${aggregatePct}% aggregate (min ${minAggregatePct}% for ${category}).`,
+  };
 }
 
 export function getCutoffRule(examId: string): CutoffRule | undefined {

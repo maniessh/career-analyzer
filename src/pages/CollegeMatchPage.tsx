@@ -1,9 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Calculator, Check, Plus, Search } from "lucide-react";
+import { AlertTriangle, ArrowRight, Calculator, Check, CheckCircle2, Plus, Search } from "lucide-react";
 import { useApp } from "../ctx";
 import { CUTOFF_RULES } from "../data";
-import { calculateTneaCutoff, formatInrCompact, getCutoffRule, predictColleges } from "../engines/cutoffEngine";
+import {
+  calculateTneaCutoff,
+  checkTneaEligibility,
+  formatInrCompact,
+  getCutoffRule,
+  predictColleges,
+} from "../engines/cutoffEngine";
 import {
   btnPrimary,
   btnSecondary,
@@ -34,6 +40,7 @@ export function CollegeMatchPage() {
   const [maths, setMaths] = useState(params.get("m") || String(profile.maths ?? 94));
   const [physics, setPhysics] = useState(params.get("p") || String(profile.physics ?? 90));
   const [chemistry, setChemistry] = useState(params.get("c") || String(profile.chemistry ?? 88));
+  const [board, setBoard] = useState(profile.board || "TN State Board (HSC)");
   const [customScore, setCustomScore] = useState(
     params.get("score") || (examId === "tnea" ? "183" : examId === "neet-ug" ? "650" : examId === "clat" ? "350" : "96.5"),
   );
@@ -47,6 +54,27 @@ export function CollegeMatchPage() {
     examId === "tnea"
       ? calculateTneaCutoff(Number(maths), Number(physics), Number(chemistry))
       : Number(customScore) || 0;
+
+  const tneaEligibility = useMemo(
+    () =>
+      examId === "tnea"
+        ? checkTneaEligibility({
+            maths: Number(maths),
+            physics: Number(physics),
+            chemistry: Number(chemistry),
+            category,
+            board,
+          })
+        : null,
+    [examId, maths, physics, chemistry, category, board],
+  );
+
+  const failedSet = new Set(
+    (tneaEligibility?.failedSubjects || []).map((f) => f.name.toLowerCase()),
+  );
+  const invalidSet = new Set(
+    (tneaEligibility?.invalidInputs || []).map((f) => f.toLowerCase()),
+  );
 
   const handleExamChange = (nextExam: string) => {
     setExamId(nextExam);
@@ -153,21 +181,35 @@ export function CollegeMatchPage() {
 
       {/* Calculator Panel */}
       <Panel>
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-end">
           {examId === "tnea" ? (
-            <div className="grid grid-cols-3 gap-3 lg:col-span-6">
-              <div>
-                <label htmlFor="cm-m" className={labelCls}>Maths (/100)</label>
-                <input id="cm-m" type="number" min={0} max={100} value={maths} onChange={(e) => setMaths(e.target.value)} className={`${inputCls} tabular-nums`} />
-              </div>
-              <div>
-                <label htmlFor="cm-p" className={labelCls}>Physics (/100)</label>
-                <input id="cm-p" type="number" min={0} max={100} value={physics} onChange={(e) => setPhysics(e.target.value)} className={`${inputCls} tabular-nums`} />
-              </div>
-              <div>
-                <label htmlFor="cm-c" className={labelCls}>Chemistry (/100)</label>
-                <input id="cm-c" type="number" min={0} max={100} value={chemistry} onChange={(e) => setChemistry(e.target.value)} className={`${inputCls} tabular-nums`} />
-              </div>
+            <div className="grid grid-cols-3 gap-3 lg:col-span-5">
+              {([
+                ["cm-m", "Maths (/100)", maths, setMaths, "mathematics"],
+                ["cm-p", "Physics (/100)", physics, setPhysics, "physics"],
+                ["cm-c", "Chemistry (/100)", chemistry, setChemistry, "chemistry"],
+              ] as const).map(([id, label, val, setter, key]) => {
+                const isBad = failedSet.has(key) || invalidSet.has(key);
+                return (
+                  <div key={id}>
+                    <label htmlFor={id} className={labelCls}>{label}</label>
+                    <input
+                      id={id}
+                      type="number"
+                      min={0}
+                      max={100}
+                      aria-invalid={isBad}
+                      value={val}
+                      onChange={(e) => setter(e.target.value)}
+                      className={`${inputCls} tabular-nums ${
+                        isBad
+                          ? "border-[var(--status-danger)] bg-[var(--status-danger-soft)] text-[var(--status-danger)] font-semibold focus:border-[var(--status-danger)]"
+                          : ""
+                      }`}
+                    />
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="lg:col-span-6">
@@ -187,7 +229,17 @@ export function CollegeMatchPage() {
             </div>
           )}
 
-          <div className="lg:col-span-3">
+          {examId === "tnea" && (
+            <div className="lg:col-span-2">
+              <label htmlFor="cm-board" className={labelCls}>Board</label>
+              <select id="cm-board" value={board} onChange={(e) => setBoard(e.target.value)} className={inputCls}>
+                <option value="TN State Board (HSC)">TN HSC (35 min)</option>
+                <option value="CBSE">CBSE / ICSE (33 min)</option>
+              </select>
+            </div>
+          )}
+
+          <div className={examId === "tnea" ? "lg:col-span-2" : "lg:col-span-3"}>
             <label htmlFor="cm-cat" className={labelCls}>Category</label>
             <select id="cm-cat" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
               {rule.categories.map((cat) => (
@@ -196,16 +248,69 @@ export function CollegeMatchPage() {
             </select>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-[var(--bg-muted)] px-4 py-3 lg:col-span-3">
+          <div
+            className={`flex items-center justify-between rounded-xl px-4 py-3 lg:col-span-3 ${
+              tneaEligibility && !tneaEligibility.eligible
+                ? "border border-[var(--status-danger)]/35 bg-[var(--status-danger-soft)]"
+                : "bg-[var(--bg-muted)]"
+            }`}
+          >
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
-              <Calculator className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
-              {examId === "tnea" ? "Cutoff / 200" : rule.higherIsBetter ? "Your score" : "Your rank"}
+              <Calculator
+                className={`h-4 w-4 ${
+                  tneaEligibility && !tneaEligibility.eligible ? "text-[var(--status-danger)]" : "text-[var(--brand)]"
+                }`}
+                aria-hidden="true"
+              />
+              {examId === "tnea"
+                ? tneaEligibility && !tneaEligibility.eligible
+                  ? "Status"
+                  : "Cutoff / 200"
+                : rule.higherIsBetter
+                  ? "Your score"
+                  : "Your rank"}
             </div>
-            <span className="font-display text-2xl font-bold tabular-nums text-[var(--brand)]">
-              {activeScore}
+            <span
+              className={`font-display font-bold tabular-nums ${
+                tneaEligibility && !tneaEligibility.eligible
+                  ? "text-sm text-[var(--status-danger)]"
+                  : "text-2xl text-[var(--brand)]"
+              }`}
+            >
+              {tneaEligibility && !tneaEligibility.eligible ? "Not eligible" : activeScore}
             </span>
           </div>
         </div>
+
+        {tneaEligibility && (
+          <div
+            role={tneaEligibility.eligible ? "status" : "alert"}
+            className={`mt-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+              tneaEligibility.eligible
+                ? "border-[var(--status-safe)]/25 bg-[var(--status-safe-soft)] text-[var(--status-safe)]"
+                : "border-[var(--status-danger)]/35 bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
+            }`}
+          >
+            {tneaEligibility.eligible ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <div>
+              <strong className="font-semibold">{tneaEligibility.statusLabel}:</strong>{" "}
+              {tneaEligibility.message}
+              {!tneaEligibility.eligible && tneaEligibility.invalidInputs.length === 0 && (
+                <span className="mt-1 block text-[var(--text-secondary)]">
+                  Raw PCM index: {activeScore}/200 (held until pass/aggregate requirement is met). Explore{" "}
+                  <Link to="/colleges" className="font-semibold text-[var(--brand)] underline">
+                    diploma / Arts &amp; Science pathways
+                  </Link>{" "}
+                  or prepare for the supplementary exam.
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         <p className="mt-4 text-xs text-[var(--text-muted)]">
           {rule.formulaNote}{" "}
@@ -216,6 +321,7 @@ export function CollegeMatchPage() {
       </Panel>
 
       {/* Filters */}
+      {!(tneaEligibility && !tneaEligibility.eligible) && (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
@@ -265,9 +371,21 @@ export function CollegeMatchPage() {
           </select>
         </div>
       </div>
+      )}
 
       {/* Results Table */}
-      {visible.length === 0 ? (
+      {tneaEligibility && !tneaEligibility.eligible ? (
+        <EmptyState
+          title="College matches paused — fail mark or eligibility issue"
+          body="We do not display misleading Safe/Target/Reach matches when a subject is below pass mark or PCM aggregate is below counselling eligibility. Fix the highlighted marks above or explore non-TNEA pathways below."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link to="/careers" className={btnPrimary}>Explore alternative careers</Link>
+              <Link to="/exams?track=school12" className={btnSecondary}>View competitive exams</Link>
+            </div>
+          }
+        />
+      ) : visible.length === 0 ? (
         <EmptyState
           title="No matching colleges for this filter"
           body="Clear one or more filters or pick a different exam/category. Admins can import extra state/branch cutoff rows anytime from /admin."

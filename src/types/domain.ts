@@ -82,6 +82,9 @@ export interface College {
   popularCourses: string[];
   officialUrl: string;
   highlights: string;
+  intakeNote?: string;
+  hostelInfo?: string;
+  placementPct?: number;
   meta: SourceMeta;
   _docId?: string;
 }
@@ -152,6 +155,10 @@ export interface Scholarship {
   maxFamilyIncomeLpa?: number;
   applyWindow: string;
   officialUrl: string;
+  applyUrl?: string;
+  applySteps?: string[];
+  documentsRequired?: string[];
+  scholarshipType?: "Government" | "Merit / Research" | "Foundation / CSR" | "Loan Support";
   meta: SourceMeta;
   _docId?: string;
 }
@@ -240,6 +247,42 @@ export interface ProofItem {
   skills: string[];
 }
 
+export interface SkillProofRecord extends ProofItem {
+  uid: string;
+  createdAt: string;
+}
+
+export type UsageEventType =
+  | "login"
+  | "signup"
+  | "logout"
+  | "cutoff_check"
+  | "resume_scan"
+  | "choice_export"
+  | "track_switch"
+  | "scholarship_open"
+  | "college_compare";
+
+export interface UsageEventRecord {
+  id?: string;
+  uid: string;
+  eventType: UsageEventType;
+  track?: StudentTrack;
+  detail?: string;
+  createdAt: string;
+}
+
+export interface CutoffEligibilityResult {
+  eligible: boolean;
+  invalidInputs: string[];
+  failedSubjects: { name: string; mark: number; passMark: number }[];
+  aggregatePct: number;
+  minAggregatePct: number;
+  aggregatePassed: boolean;
+  statusLabel: string;
+  message: string;
+}
+
 export interface MentorRequest {
   id?: string;
   uid: string;
@@ -269,12 +312,33 @@ export interface ResumeFix {
   after: string;
 }
 
+export interface AtsIssue {
+  severity: "critical" | "warning" | "pass";
+  group: "Searchability" | "Parsing" | "Impact" | "Skills" | "Formatting";
+  label: string;
+  detail: string;
+}
+
 export interface ResumeReport {
   id: string;
   careerId: string;
   careerTitle: string;
   totalScore: number;
+  grade?: "Excellent" | "Strong" | "Needs Work" | "Critical";
   wordCount: number;
+  bulletCount?: number;
+  avgBulletWords?: number;
+  fileHealth?: string;
+  hasJobDescription?: boolean;
+  jdMatchScore?: number;
+  jdKeywordsFound?: string[];
+  jdKeywordsMissing?: string[];
+  softSkillsFound?: string[];
+  softSkillsMissing?: string[];
+  clichesFound?: string[];
+  repeatedVerbs?: string[];
+  metricCount?: number;
+  atsIssues?: AtsIssue[];
   categories: ResumeCategoryScore[];
   foundSkills: string[];
   missingSkills: string[];

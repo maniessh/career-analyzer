@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowRight,
   Calculator,
   CheckCircle2,
@@ -12,7 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useApp } from "../ctx";
-import { calculateTneaCutoff } from "../engines/cutoffEngine";
+import { calculateTneaCutoff, checkTneaEligibility } from "../engines/cutoffEngine";
 import { btnPrimary, btnSecondary, inputCls } from "../components/UI";
 
 export function HomePage() {
@@ -24,6 +25,11 @@ export function HomePage() {
   const [physics, setPhysics] = useState("90");
   const [chemistry, setChemistry] = useState("88");
   const liveCutoff = calculateTneaCutoff(Number(maths), Number(physics), Number(chemistry));
+  const heroEligibility = checkTneaEligibility({
+    maths: Number(maths),
+    physics: Number(physics),
+    chemistry: Number(chemistry),
+  });
 
   const chooseTrack = (track: "school12" | "undergrad", dest: string) => {
     setTrack(track);
@@ -104,63 +110,70 @@ export function HomePage() {
           </div>
 
           <div className="mt-5 grid grid-cols-3 gap-3">
-            <div>
-              <label htmlFor="hero-m" className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                Maths
-              </label>
-              <input
-                id="hero-m"
-                type="number"
-                min={0}
-                max={100}
-                value={maths}
-                onChange={(e) => setMaths(e.target.value)}
-                className={`${inputCls} tabular-nums`}
-              />
-            </div>
-            <div>
-              <label htmlFor="hero-p" className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                Physics
-              </label>
-              <input
-                id="hero-p"
-                type="number"
-                min={0}
-                max={100}
-                value={physics}
-                onChange={(e) => setPhysics(e.target.value)}
-                className={`${inputCls} tabular-nums`}
-              />
-            </div>
-            <div>
-              <label htmlFor="hero-c" className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                Chemistry
-              </label>
-              <input
-                id="hero-c"
-                type="number"
-                min={0}
-                max={100}
-                value={chemistry}
-                onChange={(e) => setChemistry(e.target.value)}
-                className={`${inputCls} tabular-nums`}
-              />
-            </div>
+            {([
+              ["hero-m", "Maths", maths, setMaths, "mathematics"],
+              ["hero-p", "Physics", physics, setPhysics, "physics"],
+              ["hero-c", "Chemistry", chemistry, setChemistry, "chemistry"],
+            ] as const).map(([id, label, val, setter, key]) => {
+              const isFail =
+                heroEligibility.failedSubjects.some((f) => f.name.toLowerCase() === key) ||
+                heroEligibility.invalidInputs.some((f) => f.toLowerCase() === key);
+              return (
+                <div key={id}>
+                  <label htmlFor={id} className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                    {label}
+                  </label>
+                  <input
+                    id={id}
+                    type="number"
+                    min={0}
+                    max={100}
+                    aria-invalid={isFail}
+                    value={val}
+                    onChange={(e) => setter(e.target.value)}
+                    className={`${inputCls} tabular-nums ${
+                      isFail ? "border-[var(--status-danger)] bg-[var(--status-danger-soft)] text-[var(--status-danger)] font-semibold" : ""
+                    }`}
+                  />
+                </div>
+              );
+            })}
           </div>
 
-          <div className="mt-5 flex items-baseline justify-between rounded-xl bg-[var(--bg-muted)] px-4 py-3.5">
+          <div
+            className={`mt-5 flex items-baseline justify-between rounded-xl px-4 py-3.5 ${
+              heroEligibility.eligible
+                ? "bg-[var(--bg-muted)]"
+                : "border border-[var(--status-danger)]/35 bg-[var(--status-danger-soft)]"
+            }`}
+          >
             <div>
               <div className="text-xs font-medium text-[var(--text-muted)]">
                 Maths + Physics/2 + Chemistry/2
               </div>
               <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Also supports JEE Main, NEET, CLAT &amp; CUET
+                {heroEligibility.eligible
+                  ? "Also supports JEE Main, NEET, CLAT & CUET"
+                  : heroEligibility.statusLabel}
               </div>
             </div>
-            <div className="font-display text-3xl font-bold tabular-nums text-[var(--brand)]">
-              {liveCutoff}
+            <div
+              className={`font-display font-bold tabular-nums ${
+                heroEligibility.eligible
+                  ? "text-3xl text-[var(--brand)]"
+                  : "text-sm text-[var(--status-danger)]"
+              }`}
+            >
+              {heroEligibility.eligible ? liveCutoff : "Not eligible"}
             </div>
           </div>
+
+          {!heroEligibility.eligible && (
+            <div role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--status-danger-soft)] px-3 py-2 text-xs text-[var(--status-danger)]">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{heroEligibility.message}</span>
+            </div>
+          )}
 
           <button
             type="button"
