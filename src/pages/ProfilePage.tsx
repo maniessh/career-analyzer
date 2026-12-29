@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Download, Shield, Trash2 } from "lucide-react";
 import { useApp } from "../ctx";
+import { ADMIN_EMAIL } from "../firebase";
 import { DEGREE_PIVOTS } from "../data";
 import { btnPrimary, btnSecondary, inputCls, labelCls, PageHeader, Panel } from "../components/UI";
 import type { StudentTrack } from "../types/domain";
@@ -136,6 +138,18 @@ export function ProfilePage() {
           )}
         </div>
       </Panel>
+
+      {user?.email === ADMIN_EMAIL && (
+        <Panel className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-main)]">
+            <Shield className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
+            Administrator tools
+          </div>
+          <Link to="/admin" className={btnSecondary}>
+            Open Admin Console
+          </Link>
+        </Panel>
+      )}
     </div>
   );
 }

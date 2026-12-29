@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { signOut } from "firebase/auth";
-import { ChevronDown, Eye, Menu, Moon, Sun, Type, X } from "lucide-react";
-import { auth, ADMIN_EMAIL } from "../firebase";
+import { Eye, Menu, Moon, Sun, Type, X } from "lucide-react";
+import { auth } from "../firebase";
 import { useApp } from "../ctx";
 import { EN } from "../i18n/en";
 import { logUsageEvent } from "../services/firestoreCatalog";
@@ -12,10 +12,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, profile, setTrack, a11y, setA11y, compareIds } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
 
   const isSchool = profile.track === "school12";
-  const primaryNav = isSchool
+  const navItems = isSchool
     ? [
         { to: "/college-match", label: EN.nav.match },
         { to: "/compare", label: compareIds.length ? `${EN.nav.compare} (${compareIds.length})` : EN.nav.compare },
@@ -32,24 +31,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         { to: "/dashboard", label: EN.nav.dashboard },
       ];
 
-  const moreNav = [
-    ...(isSchool
-      ? [
-          { to: "/colleges", label: EN.nav.colleges },
-          { to: "/tracker", label: EN.nav.tracker },
-          { to: "/careers", label: EN.nav.careers },
-          { to: "/dashboard", label: EN.nav.dashboard },
-        ]
-      : [
-          { to: "/undergrad", label: EN.nav.undergrad },
-          { to: "/scholarships", label: EN.nav.scholarships },
-          { to: "/tracker", label: EN.nav.tracker },
-        ]),
-    ...(user?.email === ADMIN_EMAIL ? [{ to: "/admin", label: EN.nav.admin }] : []),
-  ];
-
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap shrink-0 rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition ${
+    `whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition ${
       isActive
         ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand)]"
         : "text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-main)]"
@@ -72,10 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <button
                 type="button"
-                onClick={() => {
-                  setTrack("school12");
-                  setMoreOpen(false);
-                }}
+                onClick={() => setTrack("school12")}
                 className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   isSchool
                     ? "bg-[var(--bg-card)] text-[var(--text-main)]"
@@ -86,10 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setTrack("undergrad");
-                  setMoreOpen(false);
-                }}
+                onClick={() => setTrack("undergrad")}
                 className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   !isSchool
                     ? "bg-[var(--bg-card)] text-[var(--text-main)]"
@@ -101,53 +78,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <nav className="hidden items-center gap-0.5 xl:gap-1 lg:flex" aria-label="Main navigation">
-            {primaryNav.map((item) => (
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={linkCls}>
                 {item.label}
               </NavLink>
             ))}
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreOpen((o) => !o);
-                  setA11yOpen(false);
-                }}
-                aria-expanded={moreOpen}
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--text-muted)] transition hover:bg-[var(--bg-muted)] hover:text-[var(--text-main)] cursor-pointer"
-              >
-                More
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              {moreOpen && (
-                <div
-                  className="absolute right-0 top-10 z-40 w-56 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5"
-                  style={{ boxShadow: "var(--shadow-popover)" }}
-                >
-                  {moreNav.map((m) => (
-                    <Link
-                      key={m.to}
-                      to={m.to}
-                      onClick={() => setMoreOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--text-main)] hover:bg-[var(--bg-muted)]"
-                    >
-                      {m.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
           </nav>
 
           <div className="relative flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setA11yOpen((o) => !o);
-                setMoreOpen(false);
-              }}
+              onClick={() => setA11yOpen((o) => !o)}
               aria-label="Reading and display settings"
               aria-expanded={a11yOpen}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-muted)] hover:text-[var(--text-main)] cursor-pointer"
@@ -157,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {a11yOpen && (
               <div
-                className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4"
+                className="ca-pop absolute right-0 top-11 z-40 w-64 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4"
                 style={{ boxShadow: "var(--shadow-popover)" }}
               >
                 <div className="mb-3 flex items-center justify-between">
@@ -207,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     onClick={() => setA11yOpen(false)}
                     className="block pt-1 text-xs font-semibold text-[var(--brand)] hover:underline"
                   >
-                    Open full profile &amp; settings
+                    Open Profile Dashboard
                   </Link>
                 </div>
               </div>
@@ -272,7 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
-              {[...primaryNav, ...moreNav].map((item) => (
+              {navItems.map((item) => (
                 <NavLink key={item.to} to={item.to} className={linkCls} onClick={() => setMenuOpen(false)}>
                   {item.label}
                 </NavLink>
@@ -318,12 +260,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/college-match" className="hover:text-[var(--brand)]">College Match</Link>
             <Link to="/compare" className="hover:text-[var(--brand)]">Compare Colleges</Link>
             <Link to="/colleges" className="hover:text-[var(--brand)]">Colleges Directory</Link>
+            <Link to="/scholarships" className="hover:text-[var(--brand)]">Scholarships</Link>
+            <Link to="/exams" className="hover:text-[var(--brand)]">Competitive Exams</Link>
             <Link to="/undergrad" className="hover:text-[var(--brand)]">UG Career Hub</Link>
             <Link to="/resume" className="hover:text-[var(--brand)]">Resume Analyzer</Link>
-            <Link to="/tracker" className="hover:text-[var(--brand)]">Admission Tracker</Link>
-            <Link to="/exams" className="hover:text-[var(--brand)]">Exam Calendar</Link>
-            <Link to="/scholarships" className="hover:text-[var(--brand)]">Scholarships</Link>
-            <Link to="/profile" className="hover:text-[var(--brand)]">Privacy &amp; Profile</Link>
+            <Link to="/skills-plan" className="hover:text-[var(--brand)]">Skills &amp; Proof Plan</Link>
+            <Link to="/profile" className="hover:text-[var(--brand)]">Profile Dashboard</Link>
           </div>
         </div>
       </footer>

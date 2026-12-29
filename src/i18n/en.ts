@@ -16,7 +16,6 @@ export const EN = {
     undergrad: "UG Hub",
     resume: "Resume",
     skills: "Skills & Proof Plan",
-    tracker: "Choice Filling & Tracker",
     dashboard: "Student Dashboard",
     profile: "Profile Dashboard",
     admin: "Admin",
@@ -43,5 +42,3 @@ export const EN = {
     linkLabel: "Read architecture plan",
   },
 } as const;
-
-export type Translations = typeof EN;
