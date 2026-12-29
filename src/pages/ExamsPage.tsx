@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CalendarPlus, ExternalLink } from "lucide-react";
 import { useApp } from "../ctx";
@@ -11,6 +11,11 @@ export function ExamsPage() {
   const initTrack = params.get("track") === "undergrad" ? "undergrad" : params.get("track") === "school12" ? "school12" : "all";
   const [trackFilter, setTrackFilter] = useState<"all" | "school12" | "undergrad">(initTrack);
   const [stateFilter, setStateFilter] = useState<"ALL" | "TN">("ALL");
+
+  useEffect(() => {
+    const t = params.get("track");
+    if (t === "undergrad" || t === "school12") setTrackFilter(t);
+  }, [params]);
 
   const filtered = useMemo(
     () =>

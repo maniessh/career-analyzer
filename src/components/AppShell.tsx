@@ -5,6 +5,7 @@ import { ChevronDown, Eye, Menu, Moon, Sun, Type, X } from "lucide-react";
 import { auth, ADMIN_EMAIL } from "../firebase";
 import { useApp } from "../ctx";
 import { EN } from "../i18n/en";
+import { logUsageEvent } from "../services/firestoreCatalog";
 import { btnPrimary, LogoMark } from "./UI";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -14,32 +15,41 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false);
 
   const isSchool = profile.track === "school12";
-  const primaryNav = [
+  const primaryNav = isSchool
+    ? [
+        { to: "/college-match", label: EN.nav.match },
+        { to: "/compare", label: compareIds.length ? `${EN.nav.compare} (${compareIds.length})` : EN.nav.compare },
+        { to: "/scholarships", label: EN.nav.scholarships },
+        { to: "/profile", label: EN.nav.profile },
+        { to: "/exams?track=school12", label: EN.nav.exams },
+      ]
+    : [
+        { to: "/resume", label: EN.nav.resume },
+        { to: "/careers", label: EN.nav.careers },
+        { to: "/profile", label: EN.nav.profile },
+        { to: "/skills-plan", label: EN.nav.skills },
+        { to: "/exams?track=undergrad", label: EN.nav.examsUg },
+        { to: "/dashboard", label: EN.nav.dashboard },
+      ];
+
+  const moreNav = [
     ...(isSchool
       ? [
-          { to: "/college-match", label: EN.nav.match },
-          { to: "/compare", label: compareIds.length ? `${EN.nav.compare} (${compareIds.length})` : EN.nav.compare },
           { to: "/colleges", label: EN.nav.colleges },
+          { to: "/tracker", label: EN.nav.tracker },
+          { to: "/careers", label: EN.nav.careers },
+          { to: "/dashboard", label: EN.nav.dashboard },
         ]
       : [
           { to: "/undergrad", label: EN.nav.undergrad },
-          { to: "/resume", label: EN.nav.resume },
-          { to: "/skills-plan", label: EN.nav.skills },
+          { to: "/scholarships", label: EN.nav.scholarships },
+          { to: "/tracker", label: EN.nav.tracker },
         ]),
-    { to: "/careers", label: EN.nav.careers },
-    { to: "/exams", label: EN.nav.exams },
-    { to: "/tracker", label: EN.nav.tracker },
-  ];
-
-  const moreNav = [
-    { to: "/scholarships", label: EN.nav.scholarships },
-    { to: "/dashboard", label: EN.nav.dashboard },
-    { to: "/profile", label: EN.nav.profile },
     ...(user?.email === ADMIN_EMAIL ? [{ to: "/admin", label: EN.nav.admin }] : []),
   ];
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition ${
+    `whitespace-nowrap shrink-0 rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition ${
       isActive
         ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand)]"
         : "text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-main)]"
@@ -91,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-0.5 xl:gap-1 lg:flex" aria-label="Main navigation">
             {primaryNav.map((item) => (
               <NavLink key={item.to} to={item.to} className={linkCls}>
                 {item.label}
@@ -206,7 +216,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             {user ? (
               <button
                 type="button"
-                onClick={() => void signOut(auth)}
+                onClick={() => {
+                  void logUsageEvent(user.uid, "logout", profile.track);
+                  void signOut(auth);
+                }}
                 className="hidden shrink-0 whitespace-nowrap rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] transition hover:bg-[var(--bg-muted)] sm:inline-flex cursor-pointer"
               >
                 {EN.nav.logout}
@@ -270,6 +283,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => {
+                    void logUsageEvent(user.uid, "logout", profile.track);
                     void signOut(auth);
                     setMenuOpen(false);
                   }}
