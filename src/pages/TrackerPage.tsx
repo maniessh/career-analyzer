@@ -1,8 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowUp, CheckCircle2, Circle, Clock3, Plus, Printer, Send, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CheckCircle2,
+  Circle,
+  Clock3,
+  Download,
+  Plus,
+  Printer,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { useApp } from "../ctx";
-import { submitMentorRequest } from "../services/firestoreCatalog";
+import { logUsageEvent, submitMentorRequest } from "../services/firestoreCatalog";
 import {
   btnPrimary,
   btnSecondary,
@@ -13,7 +26,7 @@ import {
   PageHeader,
   Panel,
 } from "../components/UI";
-import type { ApplicationStatus, DocumentCheckItem } from "../types/domain";
+import type { ApplicationStatus, DocumentCheckItem, MatchBucket } from "../types/domain";
 
 const STATUS_OPTIONS: { value: ApplicationStatus; label: string }[] = [
   { value: "shortlisted", label: "Shortlisted" },
@@ -31,6 +44,7 @@ export function TrackerPage() {
     colleges,
     choiceList,
     saveChoiceList,
+    addChoiceItem,
     applications,
     saveApplications,
     documents,
@@ -38,6 +52,12 @@ export function TrackerPage() {
   } = useApp();
 
   const [tab, setTab] = useState<"choices" | "applications" | "documents" | "mentor">("choices");
+
+  // Quick choice-filling add form
+  const [chCollegeId, setChCollegeId] = useState(colleges[0]?.id || "");
+  const [chBranch, setChBranch] = useState("CSE");
+  const [chBucket, setChBucket] = useState<MatchBucket>("target");
+  const [chMsg, setChMsg] = useState("");
 
   // Application form
   const [appCollege, setAppCollege] = useState(colleges[0]?.shortName || "");
@@ -64,6 +84,70 @@ export function TrackerPage() {
   };
 
   const removeChoice = (id: string) => saveChoiceList(choiceList.filter((c) => c.id !== id));
+
+  const autoSortChoices = () => {
+    const order: Record<MatchBucket, number> = { reach: 0, target: 1, safe: 2 };
+    saveChoiceList([...choiceList].sort((a, b) => order[a.bucket] - order[b.bucket]));
+    setChMsg("Sorted Reach → Target → Safe (best order for upward sliding).");
+    window.setTimeout(() => setChMsg(""), 3000);
+  };
+
+  const quickAddChoice = (e: FormEvent) => {
+    e.preventDefault();
+    const col = colleges.find((c) => c.id === chCollegeId);
+    if (!col || !chBranch.trim()) return;
+    const dup = choiceList.some(
+      (c) => c.collegeId === col.id && c.branch.toLowerCase() === chBranch.trim().toLowerCase(),
+    );
+    if (dup) {
+      setChMsg(`${col.shortName} (${chBranch.trim()}) is already in your choice list.`);
+      return;
+    }
+    addChoiceItem({
+      collegeId: col.id,
+      collegeName: col.shortName,
+      branch: chBranch.trim(),
+      examId: col.examsAccepted[0] || "tnea",
+      bucket: chBucket,
+    });
+    setChMsg(`Added ${col.shortName} — ${chBranch.trim()}.`);
+    window.setTimeout(() => setChMsg(""), 2500);
+  };
+
+  const exportChoicesCsv = () => {
+    const collegeMap = new Map(colleges.map((c) => [c.id, c]));
+    const rows = [
+      "Priority,TNEA_Code,College,Branch,City,Exam,Bucket",
+      ...choiceList.map((item, idx) => {
+        const col = collegeMap.get(item.collegeId);
+        const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+        return [
+          idx + 1,
+          col?.tneaCode || "",
+          esc(item.collegeName),
+          esc(item.branch),
+          esc(col?.city || ""),
+          item.examId.toUpperCase(),
+          item.bucket.toUpperCase(),
+        ].join(",");
+      }),
+    ];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "careeranalyzer-choice-list.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    void logUsageEvent(user?.uid, "choice_export", profile.track, `${choiceList.length} choices`);
+  };
+
+  const choiceCounts = {
+    reach: choiceList.filter((c) => c.bucket === "reach").length,
+    target: choiceList.filter((c) => c.bucket === "target").length,
+    safe: choiceList.filter((c) => c.bucket === "safe").length,
+  };
+  const collegeMap = new Map(colleges.map((c) => [c.id, c]));
 
   const addApp = (e: FormEvent) => {
     e.preventDefault();
@@ -176,70 +260,152 @@ export function TrackerPage() {
 
       {/* Choice Filling */}
       {tab === "choices" && (
-        <Panel>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Panel className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-[var(--text-main)]">Counselling Choice-Filling Order</h2>
+              <h2 className="text-lg font-bold text-[var(--text-main)]">Counselling Choice-Filling Builder</h2>
               <p className="text-xs text-[var(--text-muted)]">
-                Recommended strategy: place ambitious Reach options first, realistic Target choices next, and confirmed Safe backups at the bottom.
+                Best practice (TNEA / JoSAA): list ambitious Reach options first, realistic Target next, and confirmed Safe backups at the bottom so upward movement works for you.
               </p>
             </div>
-            <Link to="/college-match" className={btnSecondary}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add from College Match
-            </Link>
+            <div className="no-print flex flex-wrap gap-2">
+              {choiceList.length > 1 && (
+                <button type="button" onClick={autoSortChoices} className={btnSecondary}>
+                  <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+                  Auto-sort
+                </button>
+              )}
+              {choiceList.length > 0 && (
+                <button type="button" onClick={exportChoicesCsv} className={btnSecondary}>
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Export CSV
+                </button>
+              )}
+              <Link to="/college-match" className={btnSecondary}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add from Match
+              </Link>
+            </div>
           </div>
+
+          {/* Mix diagnostics */}
+          {choiceList.length > 0 && (
+            <div className="space-y-3 rounded-xl bg-[var(--bg-page)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                <span className="text-[var(--status-reach)]">Reach: {choiceCounts.reach}</span>
+                <span className="text-[var(--status-target)]">Target: {choiceCounts.target}</span>
+                <span className="text-[var(--status-safe)]">Safe backups: {choiceCounts.safe}</span>
+                <span className="text-[var(--text-muted)]">Total: {choiceList.length}</span>
+              </div>
+              <div className="flex h-2.5 overflow-hidden rounded-full bg-[var(--bg-muted)]">
+                <div style={{ width: `${(choiceCounts.reach / choiceList.length) * 100}%` }} className="bg-[var(--accent)] transition-all" />
+                <div style={{ width: `${(choiceCounts.target / choiceList.length) * 100}%` }} className="bg-[var(--status-target)] transition-all" />
+                <div style={{ width: `${(choiceCounts.safe / choiceList.length) * 100}%` }} className="bg-[var(--status-safe)] transition-all" />
+              </div>
+              {choiceCounts.safe === 0 && (
+                <p className="flex items-start gap-1.5 text-xs font-medium text-[var(--status-danger)]">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  No Safe backup choices yet — add at least 2 Safe options at the bottom to prevent missing allotment.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Quick-add bar directly inside Choice Filling */}
+          <form onSubmit={quickAddChoice} className="no-print grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-5">
+              <label htmlFor="ch-col" className={labelCls}>Quick-add college</label>
+              <select id="ch-col" value={chCollegeId} onChange={(e) => setChCollegeId(e.target.value)} className={inputCls}>
+                {colleges
+                  .slice()
+                  .sort((a, b) => a.shortName.localeCompare(b.shortName))
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.shortName} {c.tneaCode ? `[${c.tneaCode}]` : ""} — {c.city}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div className="md:col-span-3">
+              <label htmlFor="ch-br" className={labelCls}>Branch / course</label>
+              <input id="ch-br" value={chBranch} onChange={(e) => setChBranch(e.target.value)} placeholder="e.g., CSE, ECE, AI & DS" className={inputCls} />
+            </div>
+            <div className="md:col-span-2">
+              <label htmlFor="ch-bkt" className={labelCls}>Type</label>
+              <select id="ch-bkt" value={chBucket} onChange={(e) => setChBucket(e.target.value as MatchBucket)} className={inputCls}>
+                <option value="reach">Reach</option>
+                <option value="target">Target</option>
+                <option value="safe">Safe</option>
+              </select>
+            </div>
+            <button type="submit" className={`${btnPrimary} md:col-span-2`}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add
+            </button>
+          </form>
+          {chMsg && <p className="text-xs font-medium text-[var(--brand)]">{chMsg}</p>}
 
           {choiceList.length === 0 ? (
             <p className="rounded-xl bg-[var(--bg-muted)] px-4 py-8 text-center text-sm text-[var(--text-muted)]">
-              No choices added yet. Open <Link to="/college-match" className="font-semibold text-[var(--brand)] hover:underline">College Match</Link> or the <Link to="/colleges" className="font-semibold text-[var(--brand)] hover:underline">Colleges directory</Link> to add options.
+              No choices added yet. Use the quick-add bar above, <Link to="/college-match" className="font-semibold text-[var(--brand)] hover:underline">College Match</Link>, or the <Link to="/colleges" className="font-semibold text-[var(--brand)] hover:underline">Colleges directory</Link>.
             </p>
           ) : (
             <ol className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-              {choiceList.map((item, idx) => (
-                <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                  <div className="flex items-center gap-3.5">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-muted)] text-xs font-bold tabular-nums text-[var(--text-main)]">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div className="text-sm font-semibold text-[var(--text-main)]">{item.collegeName}</div>
-                      <div className="text-xs text-[var(--text-muted)]">
-                        {item.branch} · <span className="uppercase">{item.examId}</span>
+              {choiceList.map((item, idx) => {
+                const col = collegeMap.get(item.collegeId);
+                return (
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                    <div className="flex items-center gap-3.5">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-muted)] text-xs font-bold tabular-nums text-[var(--text-main)]">
+                        {idx + 1}
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-[var(--text-main)]">{item.collegeName}</span>
+                          {col?.tneaCode && (
+                            <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--text-secondary)]">
+                              Code {col.tneaCode}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-[var(--text-muted)]">
+                          {item.branch} · <span className="uppercase">{item.examId}</span>
+                          {col?.city ? ` · ${col.city}` : ""}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BucketBadge bucket={item.bucket} />
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => moveChoice(idx, -1)}
-                      aria-label={`Move ${item.collegeName} up`}
-                      className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--bg-muted)] cursor-pointer"
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === choiceList.length - 1}
-                      onClick={() => moveChoice(idx, 1)}
-                      aria-label={`Move ${item.collegeName} down`}
-                      className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--bg-muted)] cursor-pointer"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeChoice(item.id)}
-                      aria-label={`Remove ${item.collegeName}`}
-                      className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] hover:text-[var(--status-danger)] cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </li>
-              ))}
+                    <div className="flex items-center gap-2">
+                      <BucketBadge bucket={item.bucket} />
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveChoice(idx, -1)}
+                        aria-label={`Move ${item.collegeName} up`}
+                        className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--bg-muted)] cursor-pointer"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === choiceList.length - 1}
+                        onClick={() => moveChoice(idx, 1)}
+                        aria-label={`Move ${item.collegeName} down`}
+                        className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--bg-muted)] cursor-pointer"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeChoice(item.id)}
+                        aria-label={`Remove ${item.collegeName}`}
+                        className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] hover:text-[var(--status-danger)] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </Panel>

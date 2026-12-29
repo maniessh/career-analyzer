@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, ExternalLink } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronUp, ExternalLink, FileText, ListChecks } from "lucide-react";
 import { useApp } from "../ctx";
+import { logUsageEvent } from "../services/firestoreCatalog";
 import { inputCls, labelCls, MetaLink, PageHeader, Panel } from "../components/UI";
 
 export function ScholarshipsPage() {
-  const { scholarships, profile } = useApp();
+  const { user, scholarships, profile } = useApp();
   const [gender, setGender] = useState<"all" | "female" | "male">(
     profile.gender === "female" ? "female" : profile.gender === "male" ? "male" : "all",
   );
@@ -13,6 +14,7 @@ export function ScholarshipsPage() {
   const [firstGrad, setFirstGrad] = useState(Boolean(profile.firstGraduate));
   const [income, setIncome] = useState(String(profile.familyIncomeLpa ?? 4));
   const [onlyMatched, setOnlyMatched] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const scored = useMemo(() => {
     const incVal = Number(income) || 0;
@@ -42,10 +44,10 @@ export function ScholarshipsPage() {
   const matchCount = scored.filter((x) => x.eligible).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ca-enter">
       <PageHeader
         title="Scholarships & Fee Support Matcher"
-        sub="Checks Tamil Nadu state schemes (Pudhumai Penn, Tamizh Pudhalvan, First Graduate, 7.5% quota, Post-Matric) and national NSP/AICTE/foundation scholarships."
+        sub={`${scholarships.length} verified Tamil Nadu and National schemes with direct apply portals, required documents, and step-by-step application procedures.`}
       />
 
       {/* Matcher form */}
@@ -102,42 +104,92 @@ export function ScholarshipsPage() {
       </Panel>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {visible.map(({ s, eligible, reasons }) => (
-          <Panel key={s.id} className="flex flex-col justify-between gap-4">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold text-[var(--text-main)]">{s.name}</h2>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {s.provider} · {s.stateCode === "TN" ? "Tamil Nadu" : "National"}
-                  </p>
+        {visible.map(({ s, eligible, reasons }) => {
+          const isOpen = expandedId === s.id;
+          const targetUrl = s.applyUrl || s.officialUrl;
+          return (
+            <Panel key={s.id} className="flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-[var(--text-main)]">{s.name}</h2>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {s.provider} · {s.stateCode === "TN" ? "Tamil Nadu" : "National"}
+                      {s.scholarshipType ? ` · ${s.scholarshipType}` : ""}
+                    </p>
+                  </div>
+                  {eligible && (
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--status-safe-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-safe)]">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Likely fit
+                    </span>
+                  )}
                 </div>
-                {eligible && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-safe-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-safe)]">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Likely fit
-                  </span>
+                <div className="text-sm font-semibold text-[var(--brand)]">{s.benefit}</div>
+                <p className="text-sm text-[var(--text-secondary)]">{s.eligibilitySummary}</p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  <strong>Apply window:</strong> {s.applyWindow}
+                </p>
+                {eligible && reasons.length > 0 && (
+                  <p className="text-xs text-[var(--status-safe)]">Match note: {reasons.join(" · ")}</p>
+                )}
+
+                {(s.applySteps?.length || s.documentsRequired?.length) && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isOpen ? null : s.id)}
+                      aria-expanded={isOpen}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand)] hover:underline cursor-pointer"
+                    >
+                      <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isOpen ? "Hide procedure & documents" : "How to apply & required documents"}
+                      {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    </button>
+
+                    {isOpen && (
+                      <div className="ca-pop mt-3 space-y-3 rounded-xl bg-[var(--bg-page)] p-3.5 text-xs">
+                        {s.applySteps?.length ? (
+                          <div>
+                            <div className="mb-1.5 font-semibold text-[var(--text-main)]">Step-by-step procedure</div>
+                            <ol className="list-decimal space-y-1 pl-4 text-[var(--text-secondary)]">
+                              {s.applySteps.map((step) => (
+                                <li key={step}>{step}</li>
+                              ))}
+                            </ol>
+                          </div>
+                        ) : null}
+                        {s.documentsRequired?.length ? (
+                          <div>
+                            <div className="mb-1.5 flex items-center gap-1 font-semibold text-[var(--text-main)]">
+                              <FileText className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden="true" />
+                              Documents required
+                            </div>
+                            <p className="text-[var(--text-secondary)]">{s.documentsRequired.join(" · ")}</p>
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
-              <div className="text-sm font-semibold text-[var(--brand)]">{s.benefit}</div>
-              <p className="text-sm text-[var(--text-secondary)]">{s.eligibilitySummary}</p>
-              <p className="text-xs text-[var(--text-muted)]">
-                <strong>Apply window:</strong> {s.applyWindow}
-              </p>
-              {eligible && reasons.length > 0 && (
-                <p className="text-xs text-[var(--status-safe)]">Match note: {reasons.join(" · ")}</p>
-              )}
-            </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-              <MetaLink meta={s.meta} />
-              <a href={s.officialUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline">
-                Official portal
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </div>
-          </Panel>
-        ))}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+                <MetaLink meta={s.meta} />
+                <a
+                  href={targetUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => void logUsageEvent(user?.uid, "scholarship_open", profile.track, s.id)}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-1.5 text-xs font-semibold text-[var(--text-on-brand)] transition hover:bg-[var(--brand-hover)]"
+                >
+                  Apply portal
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            </Panel>
+          );
+        })}
       </div>
 
       <p className="text-xs text-[var(--text-muted)]">

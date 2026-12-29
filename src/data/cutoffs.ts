@@ -150,6 +150,18 @@ export const CUTOFFS: CutoffRecord[] = [
   ...tneaSet("srec-cbe", "SREC Coimbatore", "CSE", [181.0, 185.5], [174.5, 179.0], [169.0, 174.0], [154.0, 161.0]),
   ...tneaSet("karpagam-ce", "KCE Coimbatore", "CSE", [174.0, 179.5], [167.0, 172.5], [162.0, 167.5], [146.0, 154.0]),
   ...tneaSet("snsct-cbe", "SNSCT Coimbatore", "CSE", [170.0, 176.0], [162.5, 168.5], [157.0, 163.0], [141.0, 149.0]),
+  ...tneaSet("gce-tirunelveli", "GCE Tirunelveli", "CSE", [181.5, 185.5], [178.0, 182.0], [174.5, 178.5], [163.0, 169.0]),
+  ...tneaSet("gce-erode", "GCE Erode", "CSE", [179.5, 184.0], [176.0, 180.5], [171.5, 176.5], [160.0, 166.5]),
+  ...tneaSet("gce-thanjavur", "GCE Thanjavur", "CSE", [173.0, 178.5], [169.0, 174.5], [164.5, 170.0], [151.0, 158.0]),
+  ...tneaSet("gce-bargur", "GCE Bargur", "CSE", [177.0, 182.0], [173.0, 178.0], [169.0, 174.0], [157.0, 163.5]),
+  ...tneaSet("gce-dharmapuri", "GCE Dharmapuri", "CSE", [171.0, 176.5], [166.5, 172.0], [162.0, 168.0], [149.0, 156.0]),
+  ...tneaSet("gce-bodi", "GCE Bodi", "CSE", [169.5, 175.0], [165.0, 170.5], [160.0, 166.0], [147.0, 154.0]),
+  ...tneaSet("tpgit-vellore", "TPGIT Vellore", "CSE", [181.0, 185.5], [177.5, 181.5], [173.0, 177.5], [162.0, 168.0]),
+  ...tneaSet("sri-eshwar", "Sri Eshwar Cbe", "CSE", [186.0, 190.0], [181.5, 185.5], [177.5, 181.5], [166.0, 172.5]),
+  ...tneaSet("rit-chennai", "RIT Chennai", "CSE", [180.5, 185.0], [175.0, 179.5], [170.5, 175.0], [157.0, 164.0]),
+  ...tneaSet("skct-cbe", "SKCT Coimbatore", "CSE", [182.0, 186.5], [177.0, 181.5], [172.5, 177.0], [159.0, 166.0]),
+  ...tneaSet("st-josephs-it", "SJIT OMR", "CSE", [178.0, 183.0], [172.0, 177.0], [167.5, 172.5], [154.0, 161.0]),
+  ...tneaSet("kpriet-cbe", "KPRIET Coimbatore", "CSE", [180.0, 184.5], [174.5, 179.0], [169.5, 174.5], [156.0, 163.0]),
 
   // JEE Main Percentile indicative bands
   { id: "nitt-cse-gen", stateCode: "ALL", examId: "jee-main", collegeId: "nit-trichy", collegeName: "NIT Trichy", branch: "CSE", category: "General", metricType: "percentile", closingMin: 99.65, closingMax: 99.92, academicYear: YR, meta: m("https://josaa.nic.in") },
