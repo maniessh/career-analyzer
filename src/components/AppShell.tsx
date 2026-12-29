@@ -14,40 +14,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false);
 
   const isSchool = profile.track === "school12";
-  const primaryNav = isSchool
-    ? [
-        { to: "/college-match", label: "College Match" },
-        { to: "/compare", label: compareIds.length ? `Compare (${compareIds.length})` : "Compare" },
-        { to: "/colleges", label: "Colleges" },
-        { to: "/careers", label: "Careers" },
-        { to: "/scholarships", label: "Scholarships" },
-        { to: "/tracker", label: "Tracker" },
-      ]
-    : [
-        { to: "/undergrad", label: "UG Hub" },
-        { to: "/resume", label: "Resume" },
-        { to: "/skills-plan", label: "Skills & Proof" },
-        { to: "/careers", label: "Careers" },
-        { to: "/exams", label: "Exams" },
-        { to: "/tracker", label: "Tracker" },
-      ];
-
-  const moreNav = [
+  const primaryNav = [
     ...(isSchool
       ? [
-          { to: "/exams", label: "Exam Calendar (.ics)" },
-          { to: "/undergrad", label: "UG Career Hub" },
-          { to: "/resume", label: "Resume Analyzer" },
+          { to: "/college-match", label: EN.nav.match },
+          { to: "/compare", label: compareIds.length ? `${EN.nav.compare} (${compareIds.length})` : EN.nav.compare },
+          { to: "/colleges", label: EN.nav.colleges },
         ]
       : [
-          { to: "/college-match", label: "College Match" },
-          { to: "/compare", label: "Compare Colleges" },
-          { to: "/colleges", label: "Colleges Directory" },
-          { to: "/scholarships", label: "Scholarship Matcher" },
+          { to: "/undergrad", label: EN.nav.undergrad },
+          { to: "/resume", label: EN.nav.resume },
+          { to: "/skills-plan", label: EN.nav.skills },
         ]),
-    { to: "/dashboard", label: "Student Dashboard" },
-    { to: "/profile", label: "Profile & Privacy" },
-    ...(user?.email === ADMIN_EMAIL ? [{ to: "/admin", label: "Admin Console" }] : []),
+    { to: "/careers", label: EN.nav.careers },
+    { to: "/exams", label: EN.nav.exams },
+    { to: "/tracker", label: EN.nav.tracker },
+  ];
+
+  const moreNav = [
+    { to: "/scholarships", label: EN.nav.scholarships },
+    { to: "/dashboard", label: EN.nav.dashboard },
+    { to: "/profile", label: EN.nav.profile },
+    ...(user?.email === ADMIN_EMAIL ? [{ to: "/admin", label: EN.nav.admin }] : []),
   ];
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
@@ -74,7 +62,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <button
                 type="button"
-                onClick={() => setTrack("school12")}
+                onClick={() => {
+                  setTrack("school12");
+                  setMoreOpen(false);
+                }}
                 className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   isSchool
                     ? "bg-[var(--bg-card)] text-[var(--text-main)]"
@@ -85,7 +76,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
               <button
                 type="button"
-                onClick={() => setTrack("undergrad")}
+                onClick={() => {
+                  setTrack("undergrad");
+                  setMoreOpen(false);
+                }}
                 className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   !isSchool
                     ? "bg-[var(--bg-card)] text-[var(--text-main)]"
@@ -265,29 +259,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
-              {[
-                { to: "/college-match", label: EN.nav.match },
-                { to: "/compare", label: EN.nav.compare },
-                { to: "/colleges", label: EN.nav.colleges },
-                { to: "/undergrad", label: EN.nav.undergrad },
-                { to: "/resume", label: EN.nav.resume },
-                { to: "/skills-plan", label: EN.nav.skills },
-                { to: "/careers", label: EN.nav.careers },
-                { to: "/exams", label: EN.nav.exams },
-                { to: "/scholarships", label: EN.nav.scholarships },
-                { to: "/tracker", label: EN.nav.tracker },
-                { to: "/dashboard", label: EN.nav.dashboard },
-                { to: "/profile", label: EN.nav.profile },
-              ].map((item) => (
+              {[...primaryNav, ...moreNav].map((item) => (
                 <NavLink key={item.to} to={item.to} className={linkCls} onClick={() => setMenuOpen(false)}>
                   {item.label}
                 </NavLink>
               ))}
-              {user?.email === ADMIN_EMAIL && (
-                <NavLink to="/admin" className={linkCls} onClick={() => setMenuOpen(false)}>
-                  {EN.nav.admin}
-                </NavLink>
-              )}
             </div>
             <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
               {user ? (
