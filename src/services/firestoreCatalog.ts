@@ -1,8 +1,12 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
+  getCountFromServer,
   getDocs,
+  increment,
+  limit,
   orderBy,
   query,
   setDoc,
@@ -10,7 +14,13 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase";
-import type { MentorRequest } from "../types/domain";
+import type {
+  MentorRequest,
+  ProofItem,
+  StudentTrack,
+  UsageEventRecord,
+  UsageEventType,
+} from "../types/domain";
 
 export type CatalogName = "careers" | "colleges" | "cutoffs" | "exams" | "scholarships";
 
@@ -128,4 +138,119 @@ export async function updateMentorRequestStatus(
   status: MentorRequest["status"],
 ): Promise<void> {
   await updateDoc(doc(db, "mentorRequests", id), { status });
+}
+
+export async function recordUserLogin(
+  uid: string,
+  email: string | null,
+  authProvider: "google" | "password",
+  isSignup = false,
+): Promise<void> {
+  const now = new Date().toISOString();
+  try {
+    await setDoc(
+      doc(db, "users", uid),
+      {
+        email: email || "",
+        authProvider,
+        lastLoginAt: now,
+        loginCount: increment(1),
+        updatedAt: now,
+      },
+      { merge: true },
+    );
+    await logUsageEvent(uid, isSignup ? "signup" : "login", undefined, authProvider);
+  } catch {
+    // Non-blocking when offline or Firestore not initialized
+  }
+}
+
+export async function logUsageEvent(
+  uid: string | undefined,
+  eventType: UsageEventType,
+  track?: StudentTrack,
+  detail?: string,
+): Promise<void> {
+  if (!uid) return;
+  try {
+    const payload: Record<string, unknown> = {
+      uid,
+      eventType,
+      createdAt: new Date().toISOString(),
+    };
+    if (track) payload.track = track;
+    if (detail) payload.detail = detail.slice(0, 300);
+    await addDoc(collection(db, "usageEvents"), payload);
+  } catch {
+    // Silent fallback — analytics never break user flow
+  }
+}
+
+export async function syncSkillProofDoc(uid: string | undefined, item: ProofItem): Promise<void> {
+  if (!uid) return;
+  try {
+    await setDoc(
+      doc(db, "skillProofs", item.id),
+      {
+        uid,
+        title: item.title.slice(0, 200),
+        type: item.type,
+        date: item.date,
+        ...(item.link ? { link: item.link.slice(0, 500) } : {}),
+        summary: item.summary.slice(0, 2000),
+        skills: item.skills || [],
+        createdAt: new Date().toISOString(),
+      },
+      { merge: true },
+    );
+  } catch {
+    // Local proofLog remains primary if offline
+  }
+}
+
+export async function deleteSkillProofDoc(proofId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, "skillProofs", proofId));
+  } catch {
+    // Ignore when proof was guest-only or offline
+  }
+}
+
+export interface AdminDbSummary {
+  counts: Record<string, number | null>;
+  recentEvents: UsageEventRecord[];
+}
+
+export async function fetchAdminDbSummary(): Promise<AdminDbSummary> {
+  const names = [
+    "careers",
+    "colleges",
+    "cutoffs",
+    "exams",
+    "scholarships",
+    "skillProofs",
+    "usageEvents",
+    "mentorRequests",
+  ];
+  const counts: Record<string, number | null> = {};
+  await Promise.all(
+    names.map(async (name) => {
+      try {
+        const snap = await getCountFromServer(collection(db, name));
+        counts[name] = snap.data().count;
+      } catch {
+        counts[name] = null;
+      }
+    }),
+  );
+
+  let recentEvents: UsageEventRecord[] = [];
+  try {
+    const q = query(collection(db, "usageEvents"), orderBy("createdAt", "desc"), limit(15));
+    const snap = await getDocs(q);
+    recentEvents = snap.docs.map((d) => ({ ...(d.data() as UsageEventRecord), id: d.id }));
+  } catch {
+    recentEvents = [];
+  }
+  return { counts, recentEvents };
 }

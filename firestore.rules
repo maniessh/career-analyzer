@@ -1,8 +1,88 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — CareerAnalyzer Cloud Firestore
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Access: strictly owner read/create/update/delete (contains PII)
+// Fields (all optional on write to support partial setDoc merge writes):
+//   - profile: map (optional, StudentProfile keys only, bounded scalars)
+//   - bookmarks: list<string> (optional, max 200)
+//   - compareIds: list<string> (optional, max 10; UI caps at 4)
+//   - choiceList: list<map> (optional, max 200)
+//   - applications: list<map> (optional, max 200)
+//   - documents: list<map> (optional, max 100)
+//   - skillsPlan: map (optional, keys: done max 300, custom max 200)
+//   - proofLog: list<map> (optional, max 200)
+//   - savedResumes: list<map> (optional, max 25; UI caps at 10)
+//   - placementChecks: list<string> (optional, max 200)
+//   - progress: map<string, list<int>> (optional, max 100 keys)
+//   - email: string (optional, <= 320 chars, empty or valid email)
+//   - authProvider: string (optional, 'google' | 'password')
+//   - lastLoginAt: string (ISO 8601) | timestamp (optional)
+//   - loginCount: int (optional, 0..1 on create; monotonic +1 when modified)
+//   - updatedAt: string (ISO 8601) | timestamp (optional)
+// Note: CEL cannot iterate over arbitrary-length lists; nested object shapes
+// inside users/{uid} arrays are constrained by list/map bounds to preserve
+// full compatibility with existing client merge writes.
+//
+// Collection: mentorRequests
+// Document ID: auto-ID ({reqId})
+// Access: signed-in owner create (status == 'new') & read; admin read/update/delete
+// Fields:
+//   - uid: string (required, immutable, equals request.auth.uid on create)
+//   - userEmail: string (required, <= 320 chars, empty or valid email)
+//   - name: string (required, 1..150 chars)
+//   - phoneOrContact: string (required, 1..150 chars)
+//   - track: string (required, 'school12' | 'undergrad')
+//   - topic: string (required, 1..200 chars)
+//   - preferredSlot: string (required, 1..100 chars)
+//   - notes: string (required, 0..2000 chars)
+//   - status: string (required, 'new' on create; 'new' | 'contacted' | 'completed')
+//   - createdAt: string (ISO 8601) | timestamp (required, immutable)
+//
+// Collection: skillProofs
+// Document ID: {proofId}
+// Access: owner or admin read/delete; owner create/update (strict schema)
+// Fields:
+//   - uid: string (required, immutable, equals request.auth.uid on create)
+//   - title: string (required, 1..200 chars)
+//   - type: string (required, 'project' | 'internship' | 'certificate' | 'competition')
+//   - date: string (required, YYYY-MM-DD or ISO 8601 format, 10..40 chars)
+//   - summary: string (required, 0..2000 chars)
+//   - skills: list<string> (required, max 50 items; head/tail checked 1..80 chars)
+//   - createdAt: string (ISO 8601) | timestamp (required, immutable)
+//   - link: string (optional, <= 500 chars, empty or http(s) URL)
+//
+// Collection: usageEvents
+// Document ID: auto-ID ({eventId})
+// Access: append-only log — owner create; owner/admin read & delete; update denied
+// Fields:
+//   - uid: string (required, equals request.auth.uid on create)
+//   - eventType: string (required, allow-listed product/auth events)
+//   - createdAt: string (ISO 8601) | timestamp (required)
+//   - track: string (optional, 'school12' | 'undergrad')
+//   - detail: string (optional, 0..300 chars)
+//
+// Public Catalog Collections (public read explicitly requested; admin-only writes):
+//   - careers/{id}, colleges/{id}, cutoffs/{id}, exams/{id}, scholarships/{id}
+//
+// All other paths: default deny.
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ---------------------------------------------------------------
+    // Core Auth & Authority Helpers
+    // ---------------------------------------------------------------
     function isSignedIn() {
       return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
     }
 
     function isAdmin() {
@@ -11,21 +91,270 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // Student private profile, assessment, tracker, choice list & proof portfolio
-    match /users/{uid} {
-      allow read, write, delete: if isSignedIn() && request.auth.uid == uid;
+    // ---------------------------------------------------------------
+    // Generic Validation Helpers
+    // ---------------------------------------------------------------
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
     }
 
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmailOrEmpty(data, field) {
+      return !(field in data)
+        || (data[field] is string
+            && (data[field] == "" || isValidEmail(data[field])));
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && url.size() <= 500
+        && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validates YYYY-MM-DD or ISO 8601 datetime format (format-only check for strings)
+    function isValidDateString(val) {
+      return val is string
+        && val.size() >= 10
+        && val.size() <= 40
+        && val.matches("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?)?$");
+    }
+
+    function isValidDateOrTimestamp(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidStringList(listVal, maxSize, minItemLen, maxItemLen) {
+      return listVal is list
+        && listVal.size() <= maxSize
+        && (listVal.size() == 0
+            || (listVal[0] is string
+                && listVal[0].size() >= minItemLen
+                && listVal[0].size() <= maxItemLen
+                && listVal[listVal.size() - 1] is string
+                && listVal[listVal.size() - 1].size() >= minItemLen
+                && listVal[listVal.size() - 1].size() <= maxItemLen));
+    }
+
+    function isValidTrack(val) {
+      return val in ['school12', 'undergrad'];
+    }
+
+    function isOptionalValidString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isOptionalValidNumberRange(data, field, minVal, maxVal) {
+      return !(field in data)
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators (used in BOTH create and update)
+    // ---------------------------------------------------------------
+    function isValidUserProfile(p) {
+      return p is map
+        && hasOnlyAllowedFields(p, [
+          'name', 'track', 'stateCode', 'board', 'stream',
+          'maths', 'physics', 'chemistry', 'biology',
+          'category', 'gender', 'govtSchool', 'firstGraduate', 'familyIncomeLpa',
+          'degree', 'branch', 'yearOfStudy', 'cgpa',
+          'targetCareerId', 'backupCareerId', 'budgetMaxLpa',
+          'preferredCities', 'onboardingDone'
+        ])
+        && isOptionalValidString(p, 'name', 0, 150)
+        && (!('track' in p) || isValidTrack(p.track))
+        && isOptionalValidString(p, 'stateCode', 0, 10)
+        && isOptionalValidString(p, 'board', 0, 100)
+        && isOptionalValidString(p, 'stream', 0, 80)
+        && isOptionalValidNumberRange(p, 'maths', 0, 200)
+        && isOptionalValidNumberRange(p, 'physics', 0, 200)
+        && isOptionalValidNumberRange(p, 'chemistry', 0, 200)
+        && isOptionalValidNumberRange(p, 'biology', 0, 200)
+        && isOptionalValidString(p, 'category', 0, 40)
+        && (!('gender' in p) || p.gender in ['female', 'male', 'other'])
+        && (!('govtSchool' in p) || p.govtSchool is bool)
+        && (!('firstGraduate' in p) || p.firstGraduate is bool)
+        && isOptionalValidNumberRange(p, 'familyIncomeLpa', 0, 10000)
+        && isOptionalValidString(p, 'degree', 0, 200)
+        && isOptionalValidString(p, 'branch', 0, 150)
+        && isOptionalValidString(p, 'yearOfStudy', 0, 40)
+        && isOptionalValidString(p, 'cgpa', 0, 20)
+        && isOptionalValidString(p, 'targetCareerId', 0, 100)
+        && isOptionalValidString(p, 'backupCareerId', 0, 100)
+        && isOptionalValidNumberRange(p, 'budgetMaxLpa', 0, 1000)
+        && (!('preferredCities' in p) || isValidStringList(p.preferredCities, 30, 0, 80))
+        && (!('onboardingDone' in p) || p.onboardingDone is bool);
+    }
+
+    function isValidSkillsPlan(sp) {
+      return sp is map
+        && hasOnlyAllowedFields(sp, ['done', 'custom'])
+        && (!('done' in sp) || isValidStringList(sp.done, 300, 0, 150))
+        && (!('custom' in sp) || isValidStringList(sp.custom, 200, 0, 150));
+    }
+
+    function isValidUserDoc(data) {
+      return hasOnlyAllowedFields(data, [
+          'profile', 'bookmarks', 'compareIds', 'choiceList', 'applications',
+          'documents', 'skillsPlan', 'proofLog', 'savedResumes',
+          'placementChecks', 'progress',
+          'email', 'authProvider', 'lastLoginAt', 'loginCount', 'updatedAt'
+        ])
+        && (!('profile' in data) || isValidUserProfile(data.profile))
+        && (!('bookmarks' in data) || isValidStringList(data.bookmarks, 200, 0, 120))
+        && (!('compareIds' in data) || isValidStringList(data.compareIds, 10, 0, 120))
+        && (!('choiceList' in data) || isValidList(data.choiceList, 200))
+        && (!('applications' in data) || isValidList(data.applications, 200))
+        && (!('documents' in data) || isValidList(data.documents, 100))
+        && (!('skillsPlan' in data) || isValidSkillsPlan(data.skillsPlan))
+        && (!('proofLog' in data) || isValidList(data.proofLog, 200))
+        && (!('savedResumes' in data) || isValidList(data.savedResumes, 25))
+        && (!('placementChecks' in data) || isValidStringList(data.placementChecks, 200, 0, 120))
+        && (!('progress' in data) || (data.progress is map && data.progress.keys().size() <= 100))
+        && isValidOptionalEmailOrEmpty(data, 'email')
+        && (!('authProvider' in data) || data.authProvider in ['google', 'password'])
+        && (!('lastLoginAt' in data) || isValidDateOrTimestamp(data.lastLoginAt))
+        && (!('updatedAt' in data) || isValidDateOrTimestamp(data.updatedAt))
+        && (!('loginCount' in data)
+            || (data.loginCount is int && data.loginCount >= 0 && data.loginCount <= 10000000));
+    }
+
+    function isValidLoginCountUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['loginCount'])
+        || (!('loginCount' in resource.data) && request.resource.data.loginCount == 1)
+        || (!(resource.data.loginCount is int) && request.resource.data.loginCount == 1)
+        || (resource.data.loginCount is int
+            && request.resource.data.loginCount == resource.data.loginCount + 1);
+    }
+
+    function isValidMentorRequest(data) {
+      let required = [
+        'uid', 'userEmail', 'name', 'phoneOrContact',
+        'track', 'topic', 'preferredSlot', 'notes', 'status', 'createdAt'
+      ];
+      return hasRequiredFields(data, required)
+        && hasOnlyAllowedFields(data, required)
+        && isValidString(data.uid, 1, 128)
+        && data.userEmail is string
+        && (data.userEmail == "" || isValidEmail(data.userEmail))
+        && isValidString(data.name, 1, 150)
+        && isValidString(data.phoneOrContact, 1, 150)
+        && isValidTrack(data.track)
+        && isValidString(data.topic, 1, 200)
+        && isValidString(data.preferredSlot, 1, 100)
+        && isValidString(data.notes, 0, 2000)
+        && data.status in ['new', 'contacted', 'completed']
+        && isValidDateOrTimestamp(data.createdAt);
+    }
+
+    function isValidSkillProof(data) {
+      return hasRequiredFields(data, ['uid', 'title', 'type', 'date', 'summary', 'skills', 'createdAt'])
+        && hasOnlyAllowedFields(data, ['uid', 'title', 'type', 'date', 'summary', 'skills', 'createdAt', 'link'])
+        && isValidString(data.uid, 1, 128)
+        && isValidString(data.title, 1, 200)
+        && data.type in ['project', 'internship', 'certificate', 'competition']
+        && isValidDateString(data.date)
+        && isValidString(data.summary, 0, 2000)
+        && isValidStringList(data.skills, 50, 1, 80)
+        && isValidDateOrTimestamp(data.createdAt)
+        && (!('link' in data) || data.link == "" || isValidUrl(data.link));
+    }
+
+    function isValidUsageEvent(data) {
+      return hasRequiredFields(data, ['uid', 'eventType', 'createdAt'])
+        && hasOnlyAllowedFields(data, ['uid', 'eventType', 'createdAt', 'track', 'detail'])
+        && isValidString(data.uid, 1, 128)
+        && data.eventType in [
+          'login', 'signup', 'logout', 'cutoff_check', 'resume_scan',
+          'choice_export', 'track_switch', 'scholarship_open', 'college_compare'
+        ]
+        && isValidDateOrTimestamp(data.createdAt)
+        && (!('track' in data) || isValidTrack(data.track))
+        && isOptionalValidString(data, 'detail', 0, 300);
+    }
+
+    // ---------------------------------------------------------------
+    // Student private profile, assessment, tracker, choice list & proof portfolio
+    // ---------------------------------------------------------------
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && isValidUserDoc(request.resource.data)
+        && (!('loginCount' in request.resource.data) || request.resource.data.loginCount <= 1);
+      allow update: if isOwner(uid)
+        && isValidUserDoc(request.resource.data)
+        && isValidLoginCountUpdate();
+      allow delete: if isOwner(uid);
+    }
+
+    // ---------------------------------------------------------------
     // Mentor callback request queue
+    // ---------------------------------------------------------------
     match /mentorRequests/{reqId} {
       allow create: if isSignedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == "new";
+        && request.resource.data.status == "new"
+        && isValidMentorRequest(request.resource.data);
       allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin()
+        && ((isValidMentorRequest(request.resource.data)
+             && areImmutableFieldsUnchanged(['uid', 'createdAt']))
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                && request.resource.data.status in ['new', 'contacted', 'completed']));
+      allow delete: if isAdmin();
     }
 
+    // ---------------------------------------------------------------
+    // Dedicated per-user skill proof portfolio
+    // ---------------------------------------------------------------
+    match /skillProofs/{proofId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && isValidSkillProof(request.resource.data);
+      allow update: if isSignedIn()
+        && resource.data.uid == request.auth.uid
+        && isValidSkillProof(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // ---------------------------------------------------------------
+    // Append-only login & product usage event log
+    // ---------------------------------------------------------------
+    match /usageEvents/{eventId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && isValidUsageEvent(request.resource.data);
+      allow update: if false;
+      allow delete: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // ---------------------------------------------------------------
     // Public verified & indicative catalogs (admin-only writes)
+    // ---------------------------------------------------------------
     match /careers/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -45,6 +374,13 @@ service cloud.firestore {
     match /scholarships/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------
+    // Default deny for all unmatched paths
+    // ---------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

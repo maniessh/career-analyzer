@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { Database, RefreshCw, Upload } from "lucide-react";
+import { Activity, Database, RefreshCw, Upload } from "lucide-react";
 import { useApp } from "../ctx";
 import { ADMIN_EMAIL } from "../firebase";
 import { CAREERS, COLLEGES, CUTOFFS, EXAMS, SCHOLARSHIPS } from "../data";
 import {
   bulkImportCatalog,
+  fetchAdminDbSummary,
   fetchMentorRequests,
   parseBulkJsonOrCsv,
   updateMentorRequestStatus,
+  type AdminDbSummary,
   type CatalogName,
 } from "../services/firestoreCatalog";
 import { btnPrimary, btnSecondary, EmptyState, inputCls, labelCls, PageHeader, Panel } from "../components/UI";
@@ -21,13 +23,16 @@ export function AdminPage() {
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [requests, setRequests] = useState<MentorRequest[]>([]);
+  const [dbSummary, setDbSummary] = useState<AdminDbSummary | null>(null);
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   const loadRequests = async () => {
     if (!isAdmin) return;
     try {
-      setRequests(await fetchMentorRequests());
+      const [reqs, summary] = await Promise.all([fetchMentorRequests(), fetchAdminDbSummary()]);
+      setRequests(reqs);
+      setDbSummary(summary);
     } catch {
       // Ignore unconfigured Firestore index errors gracefully
     }
@@ -103,6 +108,58 @@ export function AdminPage() {
           </button>
         }
       />
+
+      {/* Live Firestore Database Collections & Usage Activity */}
+      <Panel className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Activity className="h-5 w-5 text-[var(--brand)]" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-[var(--text-main)]">Firestore collections &amp; usage log</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {([
+            ["colleges", "Colleges", COLLEGES.length],
+            ["cutoffs", "Cutoffs", CUTOFFS.length],
+            ["careers", "Careers", CAREERS.length],
+            ["exams", "Exams", EXAMS.length],
+            ["scholarships", "Scholarships", SCHOLARSHIPS.length],
+            ["skillProofs", "Skill Proofs", null],
+            ["usageEvents", "Usage Events", null],
+            ["mentorRequests", "Mentor Queue", null],
+          ] as const).map(([key, label, localCount]) => (
+            <div key={key} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-3">
+              <div className="text-[11px] font-medium text-[var(--text-muted)]">{label}</div>
+              <div className="mt-1 font-display text-xl font-bold tabular-nums text-[var(--text-main)]">
+                {dbSummary?.counts[key] ?? "—"}
+              </div>
+              {localCount !== null && (
+                <div className="text-[10px] text-[var(--text-muted)]">Local fallback: {localCount}</div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {dbSummary?.recentEvents.length ? (
+          <div className="border-t border-[var(--border-subtle)] pt-3">
+            <h3 className="mb-2 text-xs font-bold text-[var(--text-secondary)]">Recent login &amp; usage events</h3>
+            <ul className="divide-y divide-[var(--border-subtle)] text-xs">
+              {dbSummary.recentEvents.map((ev) => (
+                <li key={ev.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[var(--text-main)]">{ev.eventType}</span>
+                  <span className="text-[var(--text-muted)]">
+                    {ev.track ? `${ev.track} · ` : ""}
+                    {ev.detail || ev.uid.slice(0, 8)} ·{" "}
+                    {new Date(ev.createdAt).toLocaleString("en-IN")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="text-xs text-[var(--text-muted)]">
+            No cloud usage events yet — deploy updated firestore.rules and sign in / use tools to populate live logs.
+          </p>
+        )}
+      </Panel>
 
       {/* One-click idempotent starter seeding */}
       <Panel>

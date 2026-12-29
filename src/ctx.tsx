@@ -3,7 +3,7 @@ import { deleteUser, onAuthStateChanged, type User } from "firebase/auth";
 import { collection, deleteDoc, doc, getDocs, onSnapshot, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { CAREERS, COLLEGES, CUTOFFS, DEFAULT_DOCUMENTS, EXAMS, SCHOLARSHIPS } from "./data";
-import { mergeCatalog } from "./services/firestoreCatalog";
+import { deleteSkillProofDoc, logUsageEvent, mergeCatalog, syncSkillProofDoc } from "./services/firestoreCatalog";
 import type {
   AccessibilityPrefs,
   ApplicationEntry,
@@ -270,7 +270,10 @@ export function Provider({ children }: { children: ReactNode }) {
     patchRemote({ profile: next });
   };
 
-  const setTrack = (track: StudentTrack) => saveProfile({ track });
+  const setTrack = (track: StudentTrack) => {
+    saveProfile({ track });
+    void logUsageEvent(user?.uid, "track_switch", track, track);
+  };
 
   const toggleBookmark = (id: string) => {
     const next = bookmarks.includes(id) ? bookmarks.filter((x) => x !== id) : [...bookmarks, id];
@@ -294,6 +297,7 @@ export function Provider({ children }: { children: ReactNode }) {
     setLocalCompare(next);
     writeLS(LS_KEYS.compare, next);
     patchRemote({ compareIds: next });
+    void logUsageEvent(user?.uid, "college_compare", profile.track, collegeId);
     return { ok: true };
   };
 
@@ -354,10 +358,12 @@ export function Provider({ children }: { children: ReactNode }) {
   };
 
   const addProof = (item: Omit<ProofItem, "id">) => {
-    const next = [{ ...item, id: `pf_${Date.now()}` }, ...proofLog];
+    const record: ProofItem = { ...item, id: `pf_${Date.now()}` };
+    const next = [record, ...proofLog];
     setLocalProof(next);
     writeLS(LS_KEYS.proofLog, next);
     patchRemote({ proofLog: next });
+    void syncSkillProofDoc(user?.uid, record);
   };
 
   const removeProof = (id: string) => {
@@ -365,6 +371,7 @@ export function Provider({ children }: { children: ReactNode }) {
     setLocalProof(next);
     writeLS(LS_KEYS.proofLog, next);
     patchRemote({ proofLog: next });
+    if (user?.uid) void deleteSkillProofDoc(id);
   };
 
   const saveResumeReport = (report: ResumeReport) => {
@@ -372,6 +379,7 @@ export function Provider({ children }: { children: ReactNode }) {
     setLocalResumes(next);
     writeLS(LS_KEYS.resumes, next);
     patchRemote({ savedResumes: next });
+    void logUsageEvent(user?.uid, "resume_scan", profile.track, `${report.careerId}:${report.totalScore}`);
   };
 
   const togglePlacementCheck = (id: string) => {
