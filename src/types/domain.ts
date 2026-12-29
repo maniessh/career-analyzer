@@ -133,8 +133,11 @@ export interface Exam {
   pattern: string;
   syllabus: string;
   typicalWindow: string;
-  icsDate?: string; // YYYY-MM-DD representative reminder date
-  icsNote?: string;
+  mode?: string;
+  duration?: string;
+  markingScheme?: string;
+  counsellingNote?: string;
+  prepTip?: string;
   officialUrl: string;
   meta: SourceMeta;
   _docId?: string;
@@ -205,16 +208,6 @@ export type ApplicationStatus =
   | "counselling"
   | "allotted"
   | "enrolled";
-
-export interface ChoiceItem {
-  id: string;
-  collegeId: string;
-  collegeName: string;
-  branch: string;
-  examId: string;
-  bucket: MatchBucket;
-  notes?: string;
-}
 
 export interface ApplicationEntry {
   id: string;
